@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { parseDocument } from "yaml";
 import { validatePlan } from "./distribution/source-bundle.mjs";
+import { checkArchitectureMap, mapPath } from "./check-architecture-map.mjs";
 
 export const IMPORT_COMMIT = "70835e141aa94c0296c78c0f6adf67f636475f38";
 export const AGGREGATE_GUARD =
@@ -622,6 +623,7 @@ function main() {
     "docs/README.md",
     "docs/status/current.md",
     "docs/product-scope.md",
+    mapPath,
     "docs/governance/repository-governance.md",
     "docs/governance/agent-collaboration.md",
     "docs/governance/upstream.md",
@@ -658,6 +660,7 @@ function main() {
   for (const path of required)
     if (!existsSync(resolve(root, path))) errors.push(`缺少 ${path}`);
   if (errors.length) throw new Error(errors.join("\n"));
+  checkArchitectureMap(read(mapPath), root);
   errors.push(...governanceErrors(loadGovernance()));
   if (
     !readFileSync(resolve(root, "AGENTS.md")).equals(

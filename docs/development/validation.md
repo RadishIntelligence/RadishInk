@@ -31,6 +31,8 @@
 
 `check:repo` 总是检查必需文件、文档相对链接、工具版本约束、配置解析及 CI、发布工作流与 Ruleset 契约。文本卫生默认覆盖本地已改动和未跟踪文件。CI 提供 `--base-ref <SHA> --head-ref <SHA>` 后覆盖 PR 文件与提交范围。
 
+[架构与进度图](../architecture/architecture-map.html)纳入 `check:repo`。检查内嵌数据的节点标识、单根归属树、直接依赖、状态与阶段、依据文件和复核日期格式。验收结论及月度复核由维护者按[协作细则](../governance/agent-collaboration.md#架构与进度图)核对。
+
 导入的 WeMD 基线及真实 merge commit 不要求重写标题。后续上游同步需要显式 `--upstream-ref <SHA>` 并经维护者核实来源；常规 PR 不自动接受来源豁免。该检查不是秘密扫描器、许可证审计或完整 GitHub 执行器。
 
 ## 浏览器与公众号

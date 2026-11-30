@@ -20,6 +20,8 @@ P4 的镜像分发、发布工作流和固定版本部署后续批次通过 PR #
 
 从[能力专题地图](../planning/topics.md#当前接续工作的追踪方式)定位以下工作的主要归属、任务和验收来源；本页维护实际阶段与接续状态，地图不另建进度表。
 
+按模块浏览[架构与进度图](../architecture/architecture-map.html)，可从节点追踪依赖、实现与验收记录。
+
 ## 实际基线
 
 - Git 集成与发布的历史提交、tag 和远程观察见[原记录快照](../records/planning-sources-before-alignment-2026-11-01.md#实际基线)；本页不将历史分支位置作为实时工作区状态。
@@ -67,6 +69,8 @@ P4 的镜像分发、发布工作流和固定版本部署后续批次通过 PR #
 - Docker 为自托管服务器工作区，不自动同步；通用插件、桌面启用、公共图床、官方云、计费和实时协作不在当前范围。
 
 ## 验证状态
+
+2026-11-30 在本地 `dev` 的 `3e2ea97` 复核导图前运行 `pnpm check:repo`，发现[资产检查步骤](../../.github/workflows/ci.yml)只在 PR 执行，与[治理检查器](../../scripts/check-repo.mjs)要求所有组件步骤无条件执行的规则冲突。该基线检查失败，待协调工作流与规则。
 
 历史命令、计数、环境与已执行范围见[整理前验证摘要](../records/planning-sources-before-alignment-2026-11-01.md#验证状态)及其链接的原记录。11 月 3 日的 Web / server 基线、镜像分发与部署编排检查见[全日回顾](../records/2026-11-03-day-review.md)。11 月 9 日验证了 Debian、aports、Nginx 供应商和运行时工具的真实输入及仓库门禁。[Debian 验证](../records/2026-11-09-debian-source-completion.md#验证) · [aports 验证](../records/2026-11-09-aports-source-review.md#验证与接续) · [Nginx 供应商验证](../records/2026-11-09-nginx-vendor-source-review.md#验证与接续) · [运行时验证](../records/2026-11-09-runtime-source-review.md#验证与接续)
 
