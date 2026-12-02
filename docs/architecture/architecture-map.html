@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>RadishInk · 架构与进度图</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fbfaf7;
+  --ink: #232e2d;
+  --quiet: #5c6a66;
+  --line: #d9ded7;
+  --green: #1e594c;
+  --focus: #226e9e;
+  font: 15px/1.55 "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main, header > div { width: min(1680px, 100%); margin: auto; padding-inline: clamp(14px, 3vw, 52px); }
+header { border-bottom: 1px solid var(--line); background: #fff; }
+header > div, .brand, nav, .hero, .stats, .tools, .board-head, .meta { display: flex; align-items: center; }
+header > div { min-height: 53px; justify-content: space-between; gap: 16px; }
+.brand { gap: 10px; font-size: 19px; font-weight: 680; letter-spacing: -.04em; }
+.seal { display: grid; place-items: center; width: 29px; height: 29px; color: white; background: #a54538; border-radius: 6px 2px; font: bold 20px/1 serif; }
+nav { gap: 18px; }
+a { color: var(--green); text-underline-offset: 3px; }
+nav a { font-size: 13px; }
+.hero { justify-content: space-between; gap: 20px; padding-block: clamp(17px, 3vh, 35px); }
+h1 { margin: 0; font: 650 clamp(27px, 3vw, 42px)/1.25 "Songti SC", "STSong", serif; letter-spacing: .025em; }
+h2, h3, p { margin: 0; }
+.review { margin-top: 5px; color: var(--quiet); font-size: 13px; }
+.stats { gap: clamp(18px, 3vw, 48px); margin: 0; }
+.stats div { display: grid; }
+.stats dt { font-size: 12px; color: var(--quiet); }
+.stats dd { order: -1; margin: 0; font: 500 28px/1.15 "IBM Plex Mono", ui-monospace, monospace; color: var(--green); }
+.tools { flex-wrap: wrap; gap: 8px; padding-bottom: 14px; }
+button, select, input { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+.tools > *, .zoom button { border: 1px solid #c9d1ca; border-radius: 6px; background: white; font-size: 13px; padding: 7px 12px; }
+.tools input { width: min(380px, 46vw); }
+#reset { margin-left: auto; }
+.tools button:hover, .zoom button:enabled:hover, .chip:hover { background: #eff4ee; }
+.view { display: grid; grid-template-columns: minmax(0, 1fr) clamp(255px, 25%, 360px); border: 1px solid #cdd5cd; border-radius: 10px; overflow: hidden; background: #fff; margin-bottom: 16px; }
+.board { min-width: 0; }
+.board-head { height: 46px; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.board-head h2 { font-size: 14px; }
+#count, .zoom { font-size: 12px; color: var(--quiet); }
+.zoom { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.zoom button { padding: 3px 9px; line-height: 1.35; font-size: 15px; }
+#scale { min-width: 38px; text-align: center; }
+#viewport { height: clamp(410px, calc(100dvh - 251px), 1150px); overflow: auto; overscroll-behavior: contain; background-color: #f7f8f3; background-image: radial-gradient(#d6dcd4 .8px, transparent .9px); background-size: 16px 16px; }
+#tree { width: max-content; padding: 22px; }
+.branch { display: flex; align-items: flex-start; }
+.card { width: 182px; display: flex; align-items: stretch; border: 1px solid #c3cec5; border-radius: 7px; background: #fff; box-shadow: 0 2px 4px #22382509; }
+.card.selected { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); background: #f2f7ef; }
+.card.root { background: #234e43; color: white; border-color: #234e43; width: 152px; }
+.pick { min-width: 0; flex: 1; padding: 8px 3px 8px 12px; text-align: left; border: 0; background: none; border-radius: 6px; }
+.pick strong { font-size: 14px; display: block; letter-spacing: .01em; }
+.meta { gap: 6px; flex-wrap: wrap; color: var(--quiet); font-size: 12px; }
+.pick .meta { margin-top: 4px; }
+.root .meta { color: #edf3ee; }
+.badge { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
+.root .badge::before { outline: 1px solid #ffffff9c; }
+.fold { width: 28px; flex: none; align-self: stretch; border: 0; background: transparent; font: 18px/1 monospace; }
+.fold:hover { background: #7e958320; }
+.children { --arm: 16px; position: relative; padding-left: var(--arm); }
+.children::before, .limb::after { content: ""; position: absolute; top: 23px; height: 1px; background: #9cad9f; width: var(--arm); left: 0; }
+.limb { position: relative; padding: 0 0 8px var(--arm); }
+.limb::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 1px; background: #9cad9f; }
+.limb:first-child::before { top: 23px; }
+.limb:last-child::before { bottom: auto; height: 23px; }
+.limb:only-child::before { display: none; }
+#detail { border-left: 1px solid var(--line); padding: 20px; overflow: auto; max-height: calc(clamp(410px, 100dvh - 251px, 1150px) + 46px); }
+.detail-path { font-size: 12px; color: var(--quiet); overflow-wrap: anywhere; }
+#detail h2 { font: 650 24px/1.4 "Songti SC", "STSong", serif; margin: 8px 0; }
+#detail p { margin: 14px 0; font-size: 14px; }
+#detail section { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
+#detail h3 { font-size: 12px; color: var(--quiet); margin-bottom: 7px; }
+.chip { background: #f5f7f3; border: 1px solid #d5dfd6; color: var(--green); border-radius: 4px; padding: 4px 8px; font-size: 13px; margin: 0 4px 5px 0; }
+.source { display: block; font: 12px/1.65 "IBM Plex Mono", ui-monospace, monospace; overflow-wrap: anywhere; margin: 5px 0; }
+.empty { padding: 24px; }
+@media (max-width: 820px) {
+  .view { grid-template-columns: 1fr; }
+  #viewport { height: 52dvh; min-height: 260px; }
+  #detail { max-height: none; border-left: 0; border-top: 1px solid var(--line); }
+  .tools input { flex: 1; min-width: 150px; }
+  .hero { gap: 10px; }
+  .stats { gap: 10px; }
+  .stats dd { font-size: 20px; }
+  .card { width: 156px; }
+  .card.root { width: 116px; }
+  #tree { padding: 14px; }
+  .children { --arm: 10px; }
+}
+@media (max-width: 480px) {
+  nav { gap: 9px; }
+  .hero { align-items: flex-start; flex-wrap: wrap; }
+  .tools input { flex-basis: 56%; }
+  #reset { margin-left: 0; }
+  .board-head { gap: 5px; padding-inline: 8px; }
+}
+</style>
+</head>
+<body>
+<header><div><span class="brand"><span class="seal" aria-hidden="true">墨</span>RadishInk</span>
+<nav aria-label="项目文档"><a href="../status/current.md">当前进度 ↗</a><a href="../planning/topics.md">能力专题 ↗</a></nav></div></header>
+<main>
+<div class="hero">
+  <div><h1>架构与进度图</h1><p class="review">最近复核 <time id="reviewed"></time></p></div>
+  <dl class="stats"><div><dt>主分支</dt><dd id="domains"></dd></div><div><dt>节点</dt><dd id="total"></dd></div><div><dt>依赖关系</dt><dd id="edges"></dd></div></dl>
+</div>
+<div class="tools" role="search">
+  <input id="query" type="search" aria-label="搜索节点" placeholder="搜索模块、阶段或源码路径">
+  <select id="filter" aria-label="按状态筛选"><option value="">全部状态</option></select>
+  <button id="reset">返回总览</button><button id="expand">展开全树</button>
+</div>
+<noscript>请在浏览器中启用 JavaScript 以查看交互导图。</noscript>
+<div class="view">
+  <section class="board" aria-label="架构树">
+    <div class="board-head"><h2>模块归属</h2><span id="count" role="status"></span>
+      <div class="zoom"><button id="smaller" aria-label="缩小">−</button><span id="scale">100%</span><button id="larger" aria-label="放大">+</button></div>
+    </div>
+    <div id="viewport" tabindex="0" aria-label="可横向和纵向滚动的模块树"><div id="tree"></div></div>
+  </section>
+  <aside id="detail" aria-label="节点详情" tabindex="-1"></aside>
+</div>
+</main>
+<script id="architecture-data" type="application/json">
+{
+  "reviewed": "2026-11-30",
+  "states": ["部分交付", "已实现", "范围已验", "已发布", "待实测", "候选", "未启用", "检查失败"],
+  "nodes": [
+    {
+      "id": "ink", "parent": null, "name": "萝卜墨笺",
+      "status": "部分交付", "stage": "P1–P4",
+      "note": "写作、文章资源与自托管已有正式版。当前优先验证文章本地插图转存公众号，再接续手机写作与阅读。",
+      "sources": ["docs/status/current.md", "docs/product-scope.md"],
+      "needs": []
+    },
+    {
+      "id": "writing", "parent": "ink", "name": "写作与排版",
+      "status": "部分交付", "stage": "Web / core",
+      "note": "Web 管理写作上下文，core 提供解析和样式处理。输出目标包括预览、HTML 源码与公众号富文本。",
+      "sources": ["docs/product-scope.md", "docs/planning/topics.md"],
+      "needs": []
+    },
+    {
+      "id": "editor", "parent": "writing", "name": "编辑工作台",
+      "status": "已实现", "stage": "P1",
+      "note": "React 工作台连接正文、文件、主题与存储选择，协调桌面分栏和移动视图。",
+      "sources": ["apps/web/src/App.tsx", "docs/records/2026-10-14-editor-interface-p1.md"],
+      "needs": ["help", "brand", "author-state"]
+    },
+    {
+      "id": "author-state", "parent": "editor", "name": "编辑、文件与主题状态",
+      "status": "已实现", "stage": "Web · Zustand",
+      "note": "Zustand 管理当前编辑内容、文件树、历史与主题选择，工作台按状态更新视图，保存由相应工作区执行。",
+      "sources": ["apps/web/src/store/editorStore.ts", "apps/web/src/store/fileStore.ts", "apps/web/src/store/historyStore.ts", "apps/web/src/store/themeStore.ts"],
+      "needs": []
+    },
+    {
+      "id": "input", "parent": "editor", "name": "Markdown 编辑与查找",
+      "status": "已实现", "stage": "Web",
+      "note": "CodeMirror 处理正文编辑、语法装饰、快捷键和查找，更新编辑器状态。",
+      "sources": ["apps/web/src/components/Editor/MarkdownEditor.tsx", "apps/web/src/store/editorStore.ts"],
+      "needs": ["author-state"]
+    },
+    {
+      "id": "tools", "parent": "editor", "name": "工具栏与文件菜单",
+      "status": "范围已验", "stage": "P1 · 本地浏览器",
+      "note": "工具按容器宽度收纳。桌面文件菜单与移动端更多菜单共用导入导出入口。",
+      "sources": ["docs/records/2026-10-14-editor-interface-p1.md", "apps/web/src/components/Files/FileMenu.tsx"],
+      "needs": ["input"]
+    },
+    {
+      "id": "workspace", "parent": "editor", "name": "侧栏、历史与分栏",
+      "status": "已实现", "stage": "P1 / P2a",
+      "note": "文件侧栏与历史面板按存储模式展示文章。分栏拖动与源位置映射连接编辑和预览滚动。",
+      "sources": ["apps/web/src/components/Sidebar/FileSidebar.tsx", "apps/web/src/components/Workspace/EditorPreviewWorkspace.tsx", "apps/web/src/components/History/HistoryPanel.tsx"],
+      "needs": ["storage", "input"]
+    },
+    {
+      "id": "help", "parent": "editor", "name": "欢迎、关于与帮助",
+      "status": "范围已验", "stage": "Web · 本地浏览器",
+      "note": "工作台内打开帮助与许可，关闭后继续当前稿件。旧静态帮助地址保留入口。",
+      "sources": ["docs/records/2026-10-06-information-dialogs.md", "apps/web/src/components/Information/InformationDialog.tsx"],
+      "needs": []
+    },
+    {
+      "id": "brand", "parent": "editor", "name": "品牌与外部服务",
+      "status": "已实现", "stage": "P1",
+      "note": "Web 使用本地品牌资源。图床与 AI 入口、挂载和请求已移除，旧配置保留。",
+      "sources": ["docs/development/web-brand-and-services.md", "docs/records/2026-10-14-editor-interface-p1.md"],
+      "needs": []
+    },
+    {
+      "id": "runtime", "parent": "editor", "name": "启动与故障恢复",
+      "status": "已实现", "stage": "Web",
+      "note": "运行时配置决定可用工作区，错误边界覆盖启动后的组件，资源加载错误交给安全重载流程。",
+      "sources": ["apps/web/src/main.tsx", "apps/web/src/bootstrap/installPreloadErrorHandler.ts"],
+      "needs": ["runtime-config", "update"]
+    },
+    {
+      "id": "core", "parent": "writing", "name": "共享排版核心",
+      "status": "已实现", "stage": "packages/core",
+      "note": "Web 通过源码别名调用 MarkdownParser、ThemeProcessor、主题和微信暗色工具。",
+      "sources": ["packages/core/src/index.ts", "docs/product-scope.md"],
+      "needs": []
+    },
+    {
+      "id": "parser", "parent": "core", "name": "Markdown 解析与高亮",
+      "status": "已实现", "stage": "core",
+      "note": "markdown-it 把正文转为带排版结构的 HTML，并为代码块高亮。",
+      "sources": ["packages/core/src/MarkdownParser.ts", "packages/core/src/utils/langHighlight.ts"],
+      "needs": ["syntax"]
+    },
+    {
+      "id": "syntax", "parent": "core", "name": "内置语法与源位置",
+      "status": "已实现", "stage": "core",
+      "note": "插件处理列表、提醒框、图片流、公式、引用、下划线及块源位置。",
+      "sources": ["packages/core/src/MarkdownParser.ts", "packages/core/src/plugins/markdown-it-source-position.ts"],
+      "needs": []
+    },
+    {
+      "id": "style", "parent": "core", "name": "HTML 与 CSS 内联",
+      "status": "已实现", "stage": "core",
+      "note": "ThemeProcessor 使用 juice 合并主题 CSS 和正文结构，为复制生成内联样式。",
+      "sources": ["packages/core/src/ThemeProcessor.ts"],
+      "needs": ["parser"]
+    },
+    {
+      "id": "palette", "parent": "core", "name": "内置主题与 CSS 模板",
+      "status": "已实现", "stage": "core / templates",
+      "note": "core 导出内置主题供 Web 选择。仓库另保留独立的 CSS 模板。",
+      "sources": ["packages/core/src/themes/index.ts", "templates/Template.css", "apps/web/src/store/themes/builtInThemes.ts"],
+      "needs": []
+    },
+    {
+      "id": "design", "parent": "editor", "name": "Web 主题设计与持久化",
+      "status": "已实现", "stage": "Web",
+      "note": "设计面板将变量转为 CSS，支持自定义主题、工作区主题存储与合并提示。",
+      "sources": ["apps/web/src/components/Theme/ThemeDesigner/index.tsx", "apps/web/src/store/themeWorkspaceActions.ts"],
+      "needs": ["palette", "dark"]
+    },
+    {
+      "id": "dark", "parent": "core", "name": "微信深色模式转换",
+      "status": "已实现", "stage": "core",
+      "note": "共享工具提供微信暗色样式转换，手机明暗阅读效果需在微信中复验。",
+      "sources": ["packages/core/src/wechatDarkMode.ts", "docs/deployment/wechat-acceptance.md"],
+      "needs": []
+    },
+    {
+      "id": "output", "parent": "writing", "name": "预览与复制",
+      "status": "部分交付", "stage": "Web / 公众号",
+      "note": "预览、复制 HTML 和复制到公众号各有输出边界。真实草稿的保存、重开与手机阅读分别核对。",
+      "sources": ["docs/records/2026-11-23-mobile-wechat-acceptance.md", "docs/deployment/wechat-acceptance.md"],
+      "needs": []
+    },
+    {
+      "id": "sanitize", "parent": "output", "name": "渲染 HTML 清理",
+      "status": "已实现", "stage": "Web",
+      "note": "渲染后的 HTML 经过清理再进入预览或复制处理。编辑器保留原文。",
+      "sources": ["apps/web/src/utils/sanitizeRenderedHtml.ts", "docs/development/validation.md"],
+      "needs": ["parser"]
+    },
+    {
+      "id": "preview", "parent": "output", "name": "实时预览",
+      "status": "范围已验", "stage": "Web · 桌面",
+      "note": "预览组合主题、公式、Mermaid 和文章图片，桌面 Safari 与 Firefox 已走通图片及文章包往返。",
+      "sources": ["apps/web/src/components/Preview/MarkdownPreview.tsx", "docs/records/2026-10-25-desktop-browser-acceptance.md"],
+      "needs": ["sanitize", "design", "image-preview", "math", "diagram", "footnote"]
+    },
+    {
+      "id": "html", "parent": "output", "name": "复制 HTML 源码",
+      "status": "已实现", "stage": "Web",
+      "note": "去除微信主题装饰，生成可供其他编辑器使用的 HTML 文本。含文章本地资源时提示处理办法。",
+      "sources": ["apps/web/src/services/htmlCopyService.ts", "docs/development/article-storage-contract.md"],
+      "needs": ["sanitize", "image-policy"]
+    },
+    {
+      "id": "wxcopy", "parent": "output", "name": "复制到公众号",
+      "status": "范围已验", "stage": "桌面 · 站点图片样稿",
+      "note": "默认主题的站点 PNG、独立公式与两条完整网址已用线上按钮粘贴，作者确认手动保存。",
+      "sources": ["apps/web/src/services/wechatCopyService.ts", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
+      "needs": ["sanitize", "style", "math", "diagram", "footnote", "wx-compat", "image-policy"]
+    },
+    {
+      "id": "math", "parent": "output", "name": "数学公式",
+      "status": "范围已验", "stage": "桌面 · 公式样稿",
+      "note": "预览处理行内与独立公式。复制时转换高风险公式。真实桌面草稿可见完整独立分式。",
+      "sources": ["apps/web/src/services/wechatMathCompat.ts", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
+      "needs": ["parser"]
+    },
+    {
+      "id": "diagram", "parent": "output", "name": "Mermaid 图表",
+      "status": "已实现", "stage": "Web",
+      "note": "解析图表块，预览按配色绘制，公众号复制走图像转换。桌面暗色预览已有修复记录。",
+      "sources": ["apps/web/src/services/wechatMermaidRenderer.ts", "docs/records/2026-10-25-desktop-browser-acceptance.md"],
+      "needs": ["parser"]
+    },
+    {
+      "id": "footnote", "parent": "output", "name": "外链与文末参考资料",
+      "status": "范围已验", "stage": "桌面 · 站点样稿",
+      "note": "预览和复制共用外链转脚注偏好。相同网址复用编号，完整网址单独成段。",
+      "sources": ["apps/web/src/utils/linkFootnote.ts", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
+      "needs": ["parser"]
+    },
+    {
+      "id": "wx-compat", "parent": "output", "name": "表格、代码与行高",
+      "status": "已实现", "stage": "Web",
+      "note": "微信输出处理表格、代码块、计数器和正文行高，降低编辑器清洗样式时的损失。",
+      "sources": ["apps/web/src/services/wechatTableRenderer.ts", "apps/web/src/services/wechatCopyNormalizer.ts", "docs/records/2026-10-06-wechat-line-height.md"],
+      "needs": ["style"]
+    },
+    {
+      "id": "article", "parent": "ink", "name": "文章与本地工作区",
+      "status": "部分交付", "stage": "P2a / P2b",
+      "note": "浏览器和系统目录共享单篇文章边界。ZIP 把正文与资源一起带走。手机跨设备流程待验。",
+      "sources": ["docs/development/article-storage-contract.md", "docs/status/current.md"],
+      "needs": []
+    },
+    {
+      "id": "storage", "parent": "article", "name": "存储适配与文章契约",
+      "status": "已实现", "stage": "P2a / P3",
+      "note": "存储上下文切换浏览器、文件系统或服务器适配器。单篇文章由正文、元数据和所属资源组成。",
+      "sources": ["apps/web/src/storage/StorageContext.tsx", "apps/web/src/storage/articles/articleContract.ts", "docs/development/article-storage-contract.md"],
+      "needs": []
+    },
+    {
+      "id": "idb", "parent": "storage", "name": "浏览器草稿库",
+      "status": "范围已验", "stage": "P2a · IndexedDB",
+      "note": "wemd-history v3 读写浏览器文章与资源，超过新增上限时保留原有文章。",
+      "sources": ["docs/records/2026-10-14-browser-article-storage.md", "apps/web/src/storage/articles/browserArticleDatabase.ts"],
+      "needs": ["article-model", "upgrade"]
+    },
+    {
+      "id": "upgrade", "parent": "idb", "name": "旧草稿备份与升级",
+      "status": "范围已验", "stage": "P2a · v2 → v3",
+      "note": "先下载备份并确认升级。升级或写入失败时保留已有数据并反馈失败。",
+      "sources": ["docs/records/2026-10-14-browser-article-storage.md", "docs/development/article-storage-contract.md"],
+      "needs": []
+    },
+    {
+      "id": "directory", "parent": "storage", "name": "系统目录文章包",
+      "status": "范围已验", "stage": "P2a · 系统目录",
+      "note": "新文章以 index.md 与 asset/ 落盘。旧单文件保留原位，显式复制后使用包内资源。",
+      "sources": ["docs/records/2026-10-14-directory-article-storage.md", "apps/web/src/storage/articles/directoryArticleStore.ts"],
+      "needs": ["article-model", "permissions", "recovery"]
+    },
+    {
+      "id": "permissions", "parent": "directory", "name": "目录授权与找回",
+      "status": "范围已验", "stage": "P2a · 桌面 Chromium",
+      "note": "启动时查询已有句柄。撤权保留当前模式并提供重新授权。已测试进程重启与真实权限拒写。",
+      "sources": ["docs/records/2026-10-19-article-images.md", "docs/records/2026-10-19-article-zip.md"],
+      "needs": []
+    },
+    {
+      "id": "recovery", "parent": "directory", "name": "移动、冲突与日志恢复",
+      "status": "范围已验", "stage": "P2a · 系统目录",
+      "note": "整包移动和删除保留恢复边界。原位置冲突时创建副本，日志用于中断恢复。",
+      "sources": ["docs/records/2026-10-14-directory-article-storage.md", "docs/records/2026-10-19-article-zip.md", "apps/web/src/storage/articles/directoryPackageOperations.ts"],
+      "needs": []
+    },
+    {
+      "id": "article-model", "parent": "storage", "name": "正文、元数据与资源",
+      "status": "已实现", "stage": "P2a",
+      "note": "文章 ID、正文、未知元数据与相对资源路径构成跨存储交换的逻辑单位。",
+      "sources": ["docs/development/article-storage-contract.md", "apps/web/src/storage/articles/articleContract.ts"],
+      "needs": []
+    },
+    {
+      "id": "assets", "parent": "article", "name": "文章图片",
+      "status": "范围已验", "stage": "P2a · 本地存储",
+      "note": "浏览器和目录模式均能保存原图，刷新可恢复，ZIP 可带走包内原图字节。",
+      "sources": ["docs/records/2026-10-19-article-images.md", "docs/records/2026-10-19-article-zip.md"],
+      "needs": []
+    },
+    {
+      "id": "image-policy", "parent": "assets", "name": "图片来源与复制限制",
+      "status": "范围已验", "stage": "P2a / P2b",
+      "note": "区分站点资源、可访问外链和文章相对路径。遇到本地图片时复制停止，提示解包手工插图。",
+      "sources": ["apps/web/src/utils/articleImageSources.ts", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
+      "needs": ["article-model"]
+    },
+    {
+      "id": "insertion", "parent": "assets", "name": "粘贴、选择与拖入",
+      "status": "范围已验", "stage": "P2a · 桌面 Chromium",
+      "note": "先提交原图，再插入编辑锚点。取消、切换或撤销会阻止迟到插入。",
+      "sources": ["apps/web/src/components/ArticleAssets/imageInsertion.ts", "docs/records/2026-10-19-article-images.md", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
+      "needs": ["article-model", "input"]
+    },
+    {
+      "id": "image-preview", "parent": "assets", "name": "资源解析与预览 URL",
+      "status": "范围已验", "stage": "P2a · 桌面浏览器",
+      "note": "将文章路径解析到可释放的 Blob URL，正文与 ZIP 保留相对引用。",
+      "sources": ["apps/web/src/components/ArticleAssets/useArticleImageUrls.ts", "docs/records/2026-10-19-article-images.md", "docs/records/2026-10-25-desktop-browser-acceptance.md"],
+      "needs": ["image-policy"]
+    },
+    {
+      "id": "unused", "parent": "assets", "name": "孤立资源核对与清理",
+      "status": "候选", "stage": "未排期",
+      "note": "拟先列出失去正文引用的图片，删除前重新核对并由作者确认。",
+      "sources": ["docs/status/current.md", "docs/planning/article-assets.md"],
+      "needs": ["article-model"]
+    },
+    {
+      "id": "exchange", "parent": "article", "name": "文件交换",
+      "status": "范围已验", "stage": "P2b · 桌面",
+      "note": "文件菜单支持文章 ZIP 与纯 Markdown。不同浏览器会话回导已在公网验证。",
+      "sources": ["docs/records/2026-10-19-article-zip.md", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
+      "needs": ["tools"]
+    },
+    {
+      "id": "md", "parent": "exchange", "name": "Markdown 单文件",
+      "status": "范围已验", "stage": "Web · 本地浏览器",
+      "note": "导出当前正文和元数据，导入保留未知 frontmatter，也可用来抢救未保存文字。",
+      "sources": ["docs/records/2026-10-06-markdown-file-import-export.md", "apps/web/src/utils/markdownFileTransfer.ts"],
+      "needs": ["input"]
+    },
+    {
+      "id": "zip", "parent": "exchange", "name": "文章 ZIP 往返",
+      "status": "范围已验", "stage": "P2b · 公网桌面",
+      "note": "默认导出正文和资源，导入为新文章。查验缺图、包内路径和容量，原图字节往返一致。",
+      "sources": ["apps/web/src/utils/articleZip/transfer.ts", "docs/records/2026-10-19-article-zip.md", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
+      "needs": ["article-model", "image-policy"]
+    },
+    {
+      "id": "server", "parent": "ink", "name": "服务器工作区与身份",
+      "status": "部分交付", "stage": "P3",
+      "note": "Compose 形态为 Web 提供同源文章服务、本地账号与可选 OIDC。真实发行方联调延期。",
+      "sources": ["docs/planning/server-workspace-contract.md", "docs/status/current.md"],
+      "needs": []
+    },
+    {
+      "id": "persistence", "parent": "server", "name": "持久化与维护",
+      "status": "范围已验", "stage": "P3-1 · 本地卷",
+      "note": "SQLite 保存归属、版本与回执，文件系统保存不可变正文和资源对象。",
+      "sources": ["docs/records/2026-10-25-server-storage-foundation.md", "docs/development/server-storage.md"],
+      "needs": ["article-model"]
+    },
+    {
+      "id": "database", "parent": "persistence", "name": "卷锁与 schema",
+      "status": "范围已验", "stage": "P3-1 / P3-4",
+      "note": "独占卷锁限制并发实例，显式迁移保留内部用户 ID，校验版本和表结构。",
+      "sources": ["apps/server/src/storage/storage-database.ts", "docs/records/2026-10-25-server-storage-foundation.md", "docs/records/2026-10-25-server-oidc.md"],
+      "needs": []
+    },
+    {
+      "id": "snapshot", "parent": "persistence", "name": "对象与快照提交",
+      "status": "范围已验", "stage": "P3-1",
+      "note": "先落盘不可变对象，后以事务发布版本。基于 revision 检查竞争，回执支持同操作重试。",
+      "sources": ["apps/server/src/storage/article-repository.ts", "docs/records/2026-10-25-server-storage-foundation.md"],
+      "needs": ["database"]
+    },
+    {
+      "id": "maintain", "parent": "persistence", "name": "完整性与派生索引",
+      "status": "范围已验", "stage": "P3-1",
+      "note": "维护命令核对快照与索引，可显式清理未引用文件或重建派生索引。",
+      "sources": ["apps/server/src/storage/storage-maintenance.ts", "docs/development/server-storage.md"],
+      "needs": ["snapshot"]
+    },
+    {
+      "id": "http", "parent": "server", "name": "文章 HTTP API",
+      "status": "范围已验", "stage": "P3-2 · loopback",
+      "note": "NestJS 暴露工作区 API，按服务器确定的所有者读写文章和资源。",
+      "sources": ["apps/server/src/http/workspace.controller.ts", "docs/records/2026-10-25-server-local-api.md"],
+      "needs": ["snapshot", "worker", "security"]
+    },
+    {
+      "id": "worker", "parent": "http", "name": "有界存储 worker",
+      "status": "范围已验", "stage": "P3-2",
+      "note": "将同步文件操作与图片完整解码移出 HTTP 主线程，限制排队与输入。",
+      "sources": ["apps/server/src/http/storage-executor.ts", "docs/development/server-http.md"],
+      "needs": ["persistence"]
+    },
+    {
+      "id": "security", "parent": "http", "name": "浏览器请求与私有缓存",
+      "status": "范围已验", "stage": "P3-2 / P3-3",
+      "note": "服务检查浏览器请求来源与会话。私有响应使用缓存限制，Web 在离开或恢复页面时保护正文。",
+      "sources": ["apps/server/src/http/browser-security.ts", "docs/development/server-web.md", "docs/records/2026-10-25-server-web-workspace.md"],
+      "needs": []
+    },
+    {
+      "id": "identity", "parent": "server", "name": "身份与准入",
+      "status": "部分交付", "stage": "P3-2 / P3-4",
+      "note": "本地凭据及外部身份映射到内部所有者，文章归属由 RadishInk 管理。",
+      "sources": ["docs/adr/0002-server-workspace-and-identity.md", "docs/status/current.md"],
+      "needs": ["database"]
+    },
+    {
+      "id": "password", "parent": "identity", "name": "本地账号与会话",
+      "status": "范围已验", "stage": "P3-2 / 本机 Compose",
+      "note": "独立账号登录后访问自己的文章，本机 arm64 部署已验浏览器登录。",
+      "sources": ["apps/server/src/auth/local-auth.ts", "docs/records/2026-10-25-server-local-api.md", "docs/records/2026-11-16-p4-release-acceptance.md"],
+      "needs": ["database"]
+    },
+    {
+      "id": "oidc", "parent": "identity", "name": "Radish OIDC 登录与绑定",
+      "status": "范围已验", "stage": "P3-4 · 合成发行方",
+      "note": "使用授权码及 PKCE，按 issuer 和 subject 绑定，支持准入审批。本地合成协议和浏览器流程已验。",
+      "sources": ["apps/server/src/auth/oidc-provider.ts", "docs/records/2026-10-25-server-oidc.md", "docs/development/server-oidc.md"],
+      "needs": ["database"]
+    },
+    {
+      "id": "issuer", "parent": "identity", "name": "真实发行方联调",
+      "status": "待实测", "stage": "P3-4 · 延期",
+      "note": "等待真实发行方、独立客户端、HTTPS 回调与测试身份就绪，再联调登录和绑定。",
+      "sources": ["docs/status/current.md", "docs/development/server-oidc.md"],
+      "needs": ["oidc"]
+    },
+    {
+      "id": "account-cli", "parent": "identity", "name": "账号维护与迁移",
+      "status": "范围已验", "stage": "P3-2 / P3-4",
+      "note": "离线初始化账号、管理准入、备份后迁移旧卷，撤销旧会话。",
+      "sources": ["apps/server/src/auth/account-cli.ts", "docs/records/2026-10-25-server-local-api.md", "docs/records/2026-10-25-server-oidc.md"],
+      "needs": ["database"]
+    },
+    {
+      "id": "server-web", "parent": "server", "name": "Web 服务器工作区",
+      "status": "范围已验", "stage": "P3-3 · 本地浏览器",
+      "note": "主动选择服务器空间后，通过同源 API 读写正文和图片、导入导出 ZIP。账号模式可用本地密码及部署启用的 OIDC 登录。",
+      "sources": ["apps/web/src/storage/adapters/ServerStorageAdapter.ts", "docs/records/2026-10-25-server-web-workspace.md"],
+      "needs": ["http", "runtime-config", "storage", "password", "oidc"]
+    },
+    {
+      "id": "runtime-config", "parent": "server-web", "name": "部署运行时配置",
+      "status": "已实现", "stage": "P3-3",
+      "note": "前端启动时读取部署提供的模式与 API 配置，静态站只提供本地存储。",
+      "sources": ["apps/web/src/storage/server/runtimeConfig.ts", "docs/development/server-web.md"],
+      "needs": []
+    },
+    {
+      "id": "conflict", "parent": "server-web", "name": "保存重试与冲突副本",
+      "status": "范围已验", "stage": "P3-3",
+      "note": "以已读 revision 保存。结果未知时重试原操作，冲突时允许另存带资源的副本。",
+      "sources": ["apps/web/src/storage/server/ServerArticleStore.ts", "docs/records/2026-10-25-server-web-workspace.md"],
+      "needs": ["snapshot"]
+    },
+    {
+      "id": "private", "parent": "server-web", "name": "离线、退出与页面恢复",
+      "status": "范围已验", "stage": "P3-3 / P4-4",
+      "note": "断线遮蔽私有视图，保留页内正文供抢救。恢复时核对身份与工作区。",
+      "sources": ["apps/web/src/storage/server/privateWorkspace.ts", "docs/records/2026-10-25-server-web-workspace.md", "docs/records/2026-10-29-deployment-p4-4.md"],
+      "needs": ["security"]
+    },
+    {
+      "id": "delivery", "parent": "ink", "name": "部署与发布",
+      "status": "部分交付", "stage": "P4 / 静态站",
+      "note": "Vercel 分发纯前端，Compose 运行 Web 与 Server 双服务。镜像发布和各平台部署各有验收记录。",
+      "sources": ["docs/status/current.md", "docs/deployment/acceptance.md"],
+      "needs": []
+    },
+    {
+      "id": "static", "parent": "delivery", "name": "Vercel 静态写作站",
+      "status": "范围已验", "stage": "公网",
+      "note": "静态站已匿名验证资源、草稿刷新与预览。生产分支及切换验证见部署说明。",
+      "sources": ["vercel.json", "docs/deployment/vercel.md", "docs/records/2026-11-24-repository-transfer.md", "docs/records/2026-11-16-vercel-static-acceptance.md"],
+      "needs": ["editor", "idb"]
+    },
+    {
+      "id": "update", "parent": "delivery", "name": "PWA 安全更新",
+      "status": "范围已验", "stage": "Web · 桌面浏览器",
+      "note": "发现新版后提示，确认时先保存并协调同作用域页面，成功后激活与重载。",
+      "sources": ["apps/web/src/pwa/PwaUpdateBoundary.tsx", "docs/records/2026-10-25-pwa-safe-update.md", "docs/records/2026-10-25-desktop-browser-acceptance.md"],
+      "needs": []
+    },
+    {
+      "id": "guard", "parent": "update", "name": "保存与多页面保护",
+      "status": "范围已验", "stage": "PWA / P4-4",
+      "note": "保存失败、权限不足、其他页面忙碌或更新超时会停止。服务器模式另验私有数据与更新边界。",
+      "sources": ["apps/web/src/pwa/saveBeforeUpdate.ts", "docs/records/2026-10-25-pwa-safe-update.md", "docs/records/2026-10-29-deployment-p4-4.md"],
+      "needs": ["storage"]
+    },
+    {
+      "id": "docker", "parent": "delivery", "name": "Compose 同源部署",
+      "status": "范围已验", "stage": "P4-1 · 本机",
+      "note": "Nginx 提供静态 Web 并反代 API，Server 使用独立数据卷。支持显式初始化与 readiness 检查。",
+      "sources": ["docker-compose.yml", "nginx.conf", "docs/records/2026-10-29-compose-p4-1.md"],
+      "needs": ["server-web", "http"]
+    },
+    {
+      "id": "restore", "parent": "docker", "name": "离线备份与独立恢复",
+      "status": "范围已验", "stage": "P4-2 · 本机卷",
+      "note": "同一卷锁控制停机维护，校验备份摘要并恢复至空卷，轮换 epoch 与撤销旧会话。",
+      "sources": ["apps/server/src/storage/storage-backup.ts", "docs/records/2026-10-29-backup-restore-p4-2.md", "docs/records/2026-11-16-p4-release-acceptance.md"],
+      "needs": ["persistence"]
+    },
+    {
+      "id": "shared", "parent": "docker", "name": "共享模式与归属转换",
+      "status": "范围已验", "stage": "P4-3 · Compose",
+      "note": "显式 shared 模式使用固定所有者。离线转换前备份，变更 epoch，使旧工作区拒写。",
+      "sources": ["apps/server/src/storage/storage-mode-conversion.ts", "docs/records/2026-10-29-shared-workspace-p4-3.md"],
+      "needs": ["restore"]
+    },
+    {
+      "id": "matrix", "parent": "docker", "name": "部署矩阵与故障验收",
+      "status": "范围已验", "stage": "P4-4 · 双架构 CI",
+      "note": "覆盖容量、持久卷故障、服务端 PWA 和浏览器写作，远程 CI 分别在两种原生架构运行。",
+      "sources": ["docs/records/2026-10-29-deployment-p4-4.md", "docs/deployment/acceptance.md", "docs/records/2026-11-16-p4-release-acceptance.md"],
+      "needs": ["docker", "update"]
+    },
+    {
+      "id": "locked", "parent": "docker", "name": "固定版本部署与升级",
+      "status": "范围已验", "stage": "P4 · 本机 arm64",
+      "note": "使用架构锁定的镜像对执行预检、受控升级与恢复。本机 HTTPS 配置已有证据。",
+      "sources": ["docs/deployment/release-compose.md", "docs/records/2026-11-16-p4-release-acceptance.md"],
+      "needs": ["pair", "restore"]
+    },
+    {
+      "id": "external", "parent": "docker", "name": "外部部署环境",
+      "status": "待实测", "stage": "P4 · 按需补验",
+      "note": "原生 amd64 主机部署、公开信任证书的外部 HTTPS 入口按实际部署需求补验。",
+      "sources": ["docs/status/current.md", "docs/records/2026-11-16-p4-release-acceptance.md"],
+      "needs": ["locked"]
+    },
+    {
+      "id": "dist", "parent": "delivery", "name": "双镜像与 Release",
+      "status": "已发布", "stage": "正式版 / 测试版",
+      "note": "首个正式版 v26.11.2-release，组织首个测试版 v26.11.3-test。两者均已验证双架构匿名拉取。",
+      "sources": ["docs/records/2026-11-24-repository-transfer.md", "docs/status/current.md"],
+      "needs": ["pair"]
+    },
+    {
+      "id": "notices", "parent": "dist", "name": "镜像通知与源码材料",
+      "status": "范围已验", "stage": "P4 · 分发",
+      "note": "按镜像实际组件收集许可通知、来源与固定源码，分别校验 Web 和 Server 最终清单。",
+      "sources": ["docs/deployment/image-distribution.md", "docs/records/2026-11-09-source-companion-review.md"],
+      "needs": ["licensing"]
+    },
+    {
+      "id": "pair", "parent": "dist", "name": "镜像配对与架构锁",
+      "status": "范围已验", "stage": "P4 · 发布材料",
+      "note": "记录两组件及两架构的 digest，按平台生成锁文件并回读标签和发布附件。",
+      "sources": ["scripts/distribution/release-pair.mjs", "docs/deployment/release-materials.md", "docs/records/2026-11-24-repository-transfer.md"],
+      "needs": ["notices", "ci"]
+    },
+    {
+      "id": "publish", "parent": "dist", "name": "发布工作流与轨道标签",
+      "status": "范围已验", "stage": "P4 · GitHub Actions",
+      "note": "测试及正式 tag 触发质量检查、镜像构建与成对发布。轨道别名随对应完整版本更新。",
+      "sources": [".github/workflows/publish.yml", "docs/governance/versioning.md", "docs/records/2026-11-24-repository-transfer.md"],
+      "needs": ["pair", "git"]
+    },
+    {
+      "id": "quality", "parent": "ink", "name": "工程治理与验收",
+      "status": "部分交付", "stage": "持续维护",
+      "note": "仓库门禁、来源治理和真实用户环境验收共同界定可交付范围。",
+      "sources": ["docs/development/validation.md", "docs/status/current.md"],
+      "needs": []
+    },
+    {
+      "id": "toolchain", "parent": "quality", "name": "工作区与构建",
+      "status": "已实现", "stage": "monorepo",
+      "note": "mise 固定 Node 与 pnpm，工作区连接 Web、core、Server 与保留的桌面包，各有独立构建边界。",
+      "sources": ["mise.toml", "pnpm-workspace.yaml", "package.json"],
+      "needs": []
+    },
+    {
+      "id": "ci", "parent": "quality", "name": "候选质量门禁",
+      "status": "已实现", "stage": "PR / Candidate Quality",
+      "note": "聚合仓库、Web 和双架构服务端检查。配置、负向测试与真实候选运行分别复核。",
+      "sources": [".github/workflows/ci.yml", "docs/development/validation.md"],
+      "needs": ["toolchain", "asset-policy"]
+    },
+    {
+      "id": "asset-policy", "parent": "ci", "name": "二进制资产策略",
+      "status": "检查失败", "stage": "dev · 本地治理基线",
+      "note": "已接入暂存区与 PR 范围检查。当前 PR 专用步骤的条件与检查器的无条件步骤约束冲突，check:repo 基线失败。",
+      "sources": ["docs/status/current.md", ".radish-assets/check.sh", ".github/workflows/ci.yml", "scripts/check-repo.mjs"],
+      "needs": []
+    },
+    {
+      "id": "git", "parent": "quality", "name": "分支、Ruleset 与版本",
+      "status": "范围已验", "stage": "组织迁移复核",
+      "note": "dev 集成后通过 PR 合入 main 并回流。仓库与三条 Ruleset 已在组织迁移后复核。",
+      "sources": ["docs/governance/repository-governance.md", "docs/governance/versioning.md", "docs/records/2026-11-24-repository-transfer.md"],
+      "needs": []
+    },
+    {
+      "id": "licensing", "parent": "quality", "name": "WeMD 来源与许可",
+      "status": "已实现", "stage": "持续维护",
+      "note": "保留上游 MIT 原文及历史，自有变更和第三方依赖分别维护声明，构建时生成 Web 分发材料。",
+      "sources": ["docs/governance/upstream.md", "scripts/generate-web-notices.mjs"],
+      "needs": []
+    },
+    {
+      "id": "accept", "parent": "quality", "name": "公众号与真机验收",
+      "status": "部分交付", "stage": "P1 / P2b · 接续",
+      "note": "按图片来源与测试稿区分桌面粘贴、草稿重开和手机阅读。当前首先验证本地插图转存。",
+      "sources": ["docs/status/current.md", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
+      "needs": []
+    },
+    {
+      "id": "local-paste", "parent": "accept", "name": "文章原图直接转存",
+      "status": "待实测", "stage": "P2b · 首要试验",
+      "note": "线上按钮遇到 asset/ 图片会停下。独立生成的富文本已有手工粘贴记录，产品直复制仍待最小原图试验。",
+      "sources": ["docs/records/2026-11-23-mobile-wechat-acceptance.md", "docs/status/current.md"],
+      "needs": ["wxcopy", "insertion"]
+    },
+    {
+      "id": "reopen", "parent": "accept", "name": "站点样稿保存后重开",
+      "status": "待实测", "stage": "公众号 · 桌面",
+      "note": "线上按钮的站点 PNG 合成稿已手动保存，待重开核对图片、公式、图注及第二条网址。",
+      "sources": ["docs/records/2026-11-23-mobile-wechat-acceptance.md", "docs/status/current.md"],
+      "needs": ["wxcopy"]
+    },
+    {
+      "id": "phone", "parent": "accept", "name": "手机写作与阅读",
+      "status": "待实测", "stage": "P1 / P2b · 真机",
+      "note": "待验选图保存、跨设备 ZIP、手工补图、明暗阅读和长按复制含页码网址。",
+      "sources": ["docs/status/current.md", "docs/deployment/wechat-acceptance.md"],
+      "needs": ["zip", "reopen"]
+    },
+    {
+      "id": "extensions", "parent": "ink", "name": "桌面与后续扩展",
+      "status": "未启用", "stage": "保留 / 规划",
+      "note": "上游桌面实现保留。插件体系等待明确的写作或排版扩展需求。",
+      "sources": ["docs/product-scope.md", "docs/status/current.md"],
+      "needs": []
+    },
+    {
+      "id": "desktop", "parent": "extensions", "name": "Electron 桌面壳",
+      "status": "未启用", "stage": "上游保留",
+      "note": "保留主进程、窗口、菜单、preload 和 IPC。桌面发布工作流停用。",
+      "sources": ["apps/electron/src/main.ts", ".github/workflows-disabled/release.yml", "docs/product-scope.md"],
+      "needs": ["native"]
+    },
+    {
+      "id": "native", "parent": "desktop", "name": "原生工作区与主题",
+      "status": "未启用", "stage": "上游保留",
+      "note": "文件、目录监听、剪贴板、工作区主题与更新通过桌面桥接层暴露给渲染进程。",
+      "sources": ["apps/electron/src/preload.ts", "apps/electron/src/ipc/index.ts"],
+      "needs": []
+    },
+    {
+      "id": "upload", "parent": "extensions", "name": "旧上传与 COS",
+      "status": "未启用", "stage": "上游保留",
+      "note": "历史上传代码仍在仓库，当前服务模块只挂载工作区控制器。",
+      "sources": ["apps/server/src/app.module.ts", "apps/server/src/upload/upload.module.ts", "docs/product-scope.md"],
+      "needs": []
+    },
+    {
+      "id": "plugins", "parent": "extensions", "name": "插件体系",
+      "status": "候选", "stage": "未来候选",
+      "note": "先用一个内置排版扩展验证启停、失败恢复和预览复制一致性，再决定扩展接口。",
+      "sources": ["docs/planning/plugin-system.md", "docs/status/current.md"],
+      "needs": ["preview", "wxcopy"]
+    }
+  ]
+}
+</script>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const {reviewed, states, nodes} = JSON.parse(get("architecture-data").textContent);
+const byId = new Map(nodes.map(node => [node.id, node]));
+const children = new Map(nodes.map(node => [node.id, []]));
+const downstream = new Map(nodes.map(node => [node.id, []]));
+for (const node of nodes) {
+  if (node.parent) children.get(node.parent).push(node);
+  for (const upstream of node.needs) downstream.get(upstream).push(node);
+}
+const root = nodes.find(node => node.parent === null);
+const colors = {
+  "部分交付": "#9c7246", "范围已验": "#20725b", "已实现": "#407590", "已发布": "#5752a0",
+  "待实测": "#b55e22", "候选": "#907397", "未启用": "#747c7c", "检查失败": "#b53730"
+};
+const initialBranches = () => new Set([root.id, children.get(root.id)[0].id]);
+let open = initialBranches();
+let active = root;
+let zoom = 100;
+const query = get("query"), filter = get("filter"), tree = get("tree"), detail = get("detail");
+get("reviewed").textContent = reviewed;
+get("reviewed").dateTime = reviewed;
+get("domains").textContent = children.get(root.id).length;
+get("total").textContent = nodes.length;
+get("edges").textContent = nodes.reduce((sum, node) => sum + node.needs.length, 0);
+for (const state of states) filter.add(new Option(state, state));
+
+function make(tag, text, className) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
+function action(label, className, onClick) {
+  const button = make("button", label, className);
+  button.addEventListener("click", onClick);
+  return button;
+}
+function ancestors(node) {
+  const parents = [];
+  while (node.parent) {
+    node = byId.get(node.parent);
+    parents.unshift(node);
+  }
+  return parents;
+}
+function badge(node) {
+  const el = make("span", node.status, "badge");
+  el.style.setProperty("--dot", colors[node.status]);
+  return el;
+}
+function showDetails() {
+  const route = ancestors(active).map(node => node.name);
+  const meta = make("div", undefined, "meta");
+  meta.append(badge(active), make("span", active.stage));
+  detail.replaceChildren(make("div", route.join(" › ") || "项目总览", "detail-path"),
+    make("h2", active.name), meta, make("p", active.note));
+  function section(title) {
+    const el = make("section");
+    el.append(make("h3", title));
+    detail.append(el);
+    return el;
+  }
+  const groups = [
+    ["下一级模块", children.get(active.id)],
+    ["上游 · 本节点使用或依赖", active.needs.map(id => byId.get(id))],
+    ["下游 · 使用或依赖本节点", downstream.get(active.id)]
+  ];
+  for (const [title, related] of groups) {
+    if (!related.length) continue;
+    const el = section(title);
+    for (const node of related) el.append(action(node.name, "chip", () => locate(node)));
+  }
+  const evidence = section("实现与状态依据");
+  for (const path of active.sources) {
+    const link = make("a", path, "source");
+    link.href = "../../" + path.split("/").map(encodeURIComponent).join("/");
+    evidence.append(link);
+  }
+  detail.scrollTop = 0;
+}
+function selectNode(node) {
+  const previous = tree.querySelector(".selected");
+  if (previous) {
+    previous.classList.remove("selected");
+    previous.querySelector(".pick").setAttribute("aria-pressed", "false");
+  }
+  active = node;
+  const selected = get("node-" + node.id);
+  selected.classList.add("selected");
+  selected.querySelector(".pick").setAttribute("aria-pressed", "true");
+  showDetails();
+  if (window.matchMedia("(max-width: 820px)").matches) {
+    detail.focus({preventScroll: true});
+    detail.scrollIntoView({block: "start"});
+  }
+}
+function locate(node) {
+  query.value = filter.value = "";
+  ancestors(node).forEach(parent => open.add(parent.id));
+  active = node;
+  render();
+  const selected = get("node-" + node.id);
+  selected.scrollIntoView({block: "nearest", inline: "nearest"});
+  selected.querySelector(".pick").focus({preventScroll: true});
+}
+function render() {
+  const term = query.value.trim().toLowerCase();
+  const filtering = Boolean(term || filter.value);
+  const hits = nodes.filter(node =>
+    (!filter.value || node.status === filter.value) &&
+    [node.id, node.name, node.status, node.stage, node.note, ...node.sources].join(" ").toLowerCase().includes(term)
+  );
+  const visible = filtering ? new Set(hits.flatMap(node => [node, ...ancestors(node)])) : null;
+  get("expand").disabled = filtering;
+  if (!hits.length) {
+    get("count").textContent = "0 项匹配";
+    tree.replaceChildren(make("p", "没有匹配节点。可修改关键词或返回总览。", "empty"));
+    detail.replaceChildren();
+    return;
+  }
+  if (filtering && !hits.includes(active)) active = hits[0];
+  if (!filtering) active = ancestors(active).find(parent => !open.has(parent.id)) || active;
+  let displayed = 0;
+  function draw(node) {
+    displayed++;
+    const branch = make("div", undefined, "branch");
+    const card = make("div", undefined, "card");
+    card.id = "node-" + node.id;
+    card.classList.toggle("root", node === root);
+    card.classList.toggle("selected", node === active);
+    const pick = action("", "pick", () => selectNode(node));
+    pick.setAttribute("aria-pressed", String(node === active));
+    const info = make("span", undefined, "meta");
+    info.append(badge(node));
+    pick.append(make("strong", node.name), info);
+    card.append(pick);
+    branch.append(card);
+    const kids = children.get(node.id).filter(child => !visible || visible.has(child));
+    const expanded = filtering || open.has(node.id);
+    if (kids.length && !filtering) {
+      const fold = action(expanded ? "−" : "+", "fold", () => {
+        if (expanded) open.delete(node.id);
+        else open.add(node.id);
+        render();
+        get("node-" + node.id).querySelector(".fold").focus({preventScroll: true});
+      });
+      fold.setAttribute("aria-label", (expanded ? "收起" : "展开") + node.name);
+      fold.setAttribute("aria-expanded", String(expanded));
+      card.append(fold);
+    }
+    if (kids.length && expanded) {
+      const limbs = make("div", undefined, "children");
+      for (const child of kids) {
+        const limb = make("div", undefined, "limb");
+        limb.append(draw(child));
+        limbs.append(limb);
+      }
+      branch.append(limbs);
+    }
+    return branch;
+  }
+  tree.replaceChildren(draw(root));
+  get("count").textContent = filtering ? hits.length + " 项匹配（含归属路径）" : displayed + " / " + nodes.length;
+  showDetails();
+}
+function setZoom(value) {
+  zoom = Math.max(50, Math.min(150, value));
+  tree.style.zoom = zoom + "%";
+  get("scale").textContent = zoom + "%";
+  get("smaller").disabled = zoom <= 50;
+  get("larger").disabled = zoom >= 150;
+}
+function applyFilters() {
+  render();
+  get("node-" + active.id)?.scrollIntoView({block: "nearest", inline: "nearest"});
+}
+query.addEventListener("input", applyFilters);
+filter.addEventListener("change", applyFilters);
+get("reset").addEventListener("click", () => {
+  active = root;
+  open = initialBranches();
+  filter.value = query.value = "";
+  setZoom(100);
+  render();
+  get("viewport").scrollTo(0, 0);
+});
+get("expand").addEventListener("click", () => {
+  open = new Set(nodes.map(node => node.id));
+  render();
+  get("node-" + active.id).scrollIntoView({block: "nearest", inline: "nearest"});
+});
+get("smaller").addEventListener("click", () => setZoom(zoom - 10));
+get("larger").addEventListener("click", () => setZoom(zoom + 10));
+render();
+</script>
+</body>
+</html>

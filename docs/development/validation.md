@@ -25,11 +25,13 @@
 
 固定版本编排的单元负向用例纳入 `test:governance`。真实命名卷、只读预检、备份 / 独立恢复、升级 / 取消与 readiness 故障另运行 `test:deployment --server <最终镜像> --web <最终镜像>`。该命令需要能提供平台 manifest `Descriptor` 的 Docker 镜像存储，使用临时本机端口 4294 和独有合成卷，两个架构须串行在本机执行。CI 在临时 runner 上启用并核验 containerd 镜像存储，再构建镜像并执行材料与编排检查。[编排说明](../deployment/release-compose.md) · [Docker 镜像存储](https://docs.docker.com/engine/storage/containerd/)
 
-`test:governance` 还覆盖 Vercel 部署过滤与内容去重：真实 Git 合并回流、实际变更、上次成功部署基线、首次部署、缺失历史及 Git 错误。跳过构建的退出码约定与手动重建方式见 [部署规则](../deployment/vercel.md#自动部署与重复构建)。
+`test:governance` 还覆盖 Vercel 部署过滤与内容去重：源码一致的真实 Git 合并、实际变更、上次成功部署基线、首次部署、缺失历史及 Git 错误。跳过构建的退出码约定与手动重建方式见 [部署规则](../deployment/vercel.md#自动部署与重复构建)。
 
 ## 仓库检查的范围
 
 `check:repo` 总是检查必需文件、文档相对链接、工具版本约束、配置解析及 CI、发布工作流与 Ruleset 契约。文本卫生默认覆盖本地已改动和未跟踪文件。CI 提供 `--base-ref <SHA> --head-ref <SHA>` 后覆盖 PR 文件与提交范围。
+
+[架构与进度图](../architecture/architecture-map.html)纳入 `check:repo`。检查内嵌数据的节点标识、单根归属树、直接依赖、状态与阶段、依据文件和复核日期格式。验收结论及月度复核由维护者按[协作细则](../governance/agent-collaboration.md#架构与进度图)核对。
 
 导入的 WeMD 基线及真实 merge commit 不要求重写标题。后续上游同步需要显式 `--upstream-ref <SHA>` 并经维护者核实来源；常规 PR 不自动接受来源豁免。该检查不是秘密扫描器、许可证审计或完整 GitHub 执行器。
 

@@ -4,6 +4,8 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { checkArchitectureMap, mapPath } from "./check-architecture-map.mjs";
 import {
   checkPrRoute,
   governanceErrors,
@@ -263,6 +265,33 @@ const mutations = [
     },
   ],
   [
+    "missing binary asset check",
+    (x) => {
+      const hygiene = x.workflow.jobs["repo-hygiene"];
+      hygiene.steps = hygiene.steps.filter(
+        (step) => step.name !== "Check binary asset policy",
+      );
+    },
+  ],
+  [
+    "binary asset check skipped on pull requests",
+    (x) => {
+      const step = x.workflow.jobs["repo-hygiene"].steps.find(
+        (step) => step.name === "Check binary asset policy",
+      );
+      step.if = "github.event_name != 'pull_request'";
+    },
+  ],
+  [
+    "binary asset check failure ignored",
+    (x) => {
+      const step = x.workflow.jobs["repo-hygiene"].steps.find(
+        (step) => step.name === "Check binary asset policy",
+      );
+      step["continue-on-error"] = true;
+    },
+  ],
+  [
     "missing tests",
     (x) => {
       x.workflow.jobs["web-quality"].steps = x.workflow.jobs[
@@ -338,15 +367,21 @@ const mutations = [
     },
   ],
   [
-    "main deployment re-enabled",
+    "main deployment disabled",
     (x) => {
-      x.vercel.git.deploymentEnabled.main = true;
+      x.vercel.git.deploymentEnabled.main = false;
     },
   ],
   [
-    "dev deployment disabled",
+    "dev deployment enabled",
     (x) => {
-      x.vercel.git.deploymentEnabled.dev = false;
+      x.vercel.git.deploymentEnabled.dev = true;
+    },
+  ],
+  [
+    "unmatched branch deployments enabled",
+    (x) => {
+      delete x.vercel.git.deploymentEnabled["**"];
     },
   ],
   [
@@ -456,4 +491,56 @@ test("license checks preserve upstream text and detect stale or swapped distribu
     { project: original, distributedProject: original },
   ])
     assert.ok(licenseErrors({ ...contract, ...mutation }).length > 0);
+});
+
+test("architecture map loads the actual module tree and evidence paths", () => {
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  checkArchitectureMap(readFileSync(join(root, mapPath), "utf8"), root);
+});
+
+test("architecture map rejects broken hierarchy, dependency and evidence data", () => {
+  const leaf = {
+    id: "leaf",
+    parent: "root",
+    name: "模块",
+    status: "已实现",
+    stage: "P1",
+    note: "本地实现",
+    sources: ["README.md"],
+    needs: [],
+  };
+  const data = {
+    reviewed: "2026-11-30",
+    states: ["已实现"],
+    nodes: [
+      { ...leaf, id: "root", parent: null },
+      leaf,
+      { ...leaf, id: "other", needs: ["leaf"] },
+    ],
+  };
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  const check = (fixture) =>
+    checkArchitectureMap(
+      `<script id="architecture-data" type="application/json">${JSON.stringify(fixture)}</script>`,
+      root,
+    );
+  check(data);
+  for (const [change, diagnostic] of [
+    [{ id: "root" }, /重复的节点 ID/],
+    [{ parent: null }, /根节点/],
+    [{ parent: "absent" }, /父节点不存在/],
+    [{ parent: "leaf" }, /归属.*循环/],
+    [{ needs: ["absent"] }, /上游节点/],
+    [{ needs: ["other"] }, /依赖.*循环/],
+    [{ status: "任意值" }, /有效状态/],
+    [{ stage: "" }, /阶段/],
+    [{ sources: [] }, /缺少依据/],
+    [{ sources: ["absent.md"] }, /仓库文件不存在/],
+    [{ sources: ["../README.md"] }, /路径无效/],
+  ]) {
+    const broken = structuredClone(data);
+    Object.assign(broken.nodes[1], change);
+    assert.throws(() => check(broken), diagnostic);
+  }
+  assert.throws(() => check({ ...data, reviewed: "2026-02-31" }), /日期无效/);
 });

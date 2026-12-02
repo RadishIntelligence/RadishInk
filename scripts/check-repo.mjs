@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { parseDocument } from "yaml";
 import { validatePlan } from "./distribution/source-bundle.mjs";
+import { checkArchitectureMap, mapPath } from "./check-architecture-map.mjs";
 
 export const IMPORT_COMMIT = "70835e141aa94c0296c78c0f6adf67f636475f38";
 export const AGGREGATE_GUARD =
@@ -226,6 +227,21 @@ export function governanceErrors({
     aggregate.run?.trimEnd().endsWith(AGGREGATE_GUARD),
     "聚合最后一行必须严格判定所有组件 success",
   );
+  const repoSteps = jobs["repo-hygiene"]?.steps ?? [];
+  const assetRange = repoSteps.find(
+    (step) => step.name === "Check binary asset policy",
+  );
+  expect(
+    assetRange?.if === "github.event_name == 'pull_request'" &&
+      assetRange.shell === "bash" &&
+      same(assetRange.env, {
+        RADISH_ASSET_BASE: "${{ github.event.pull_request.base.sha }}",
+        RADISH_ASSET_HEAD: "${{ github.event.pull_request.head.sha }}",
+      }) &&
+      assetRange.run ===
+        'bash .radish-assets/check.sh --range "$RADISH_ASSET_BASE" "$RADISH_ASSET_HEAD"',
+    "PR 必须按 base/head SHA 执行二进制素材检查",
+  );
   for (const [id, job] of Object.entries(jobs)) {
     expect(
       !job["continue-on-error"] && !job.permissions,
@@ -236,7 +252,8 @@ export function governanceErrors({
       expect(job.if === undefined, `${id}: 组件不得条件跳过`);
     for (const step of job.steps ?? []) {
       expect(
-        !step["continue-on-error"] && step.if === undefined,
+        !step["continue-on-error"] &&
+          (step.if === undefined || step === assetRange),
         `${id}: 步骤不得跳过或忽略失败`,
       );
     }
@@ -284,7 +301,6 @@ export function governanceErrors({
       `${id}: pnpm 必须沿用 packageManager`,
     );
   }
-  const repoSteps = jobs["repo-hygiene"]?.steps ?? [];
   const serverSteps = jobs["server-quality"]?.steps ?? [];
   const imageStoreStep = serverSteps.findIndex((step) =>
     step.run?.includes("io.containerd.snapshotter.v1"),
@@ -528,7 +544,7 @@ export function governanceErrors({
     "Vercel 必须只构建 Web",
   );
   expect(
-    same(vercel.git?.deploymentEnabled, { main: false }) &&
+    same(vercel.git?.deploymentEnabled, { "**": false, main: true }) &&
       vercel.ignoreCommand === "node scripts/vercel-ignore-build.mjs",
     "Vercel 分支过滤或内容去重入口漂移",
   );
@@ -622,6 +638,7 @@ function main() {
     "docs/README.md",
     "docs/status/current.md",
     "docs/product-scope.md",
+    mapPath,
     "docs/governance/repository-governance.md",
     "docs/governance/agent-collaboration.md",
     "docs/governance/upstream.md",
@@ -658,6 +675,7 @@ function main() {
   for (const path of required)
     if (!existsSync(resolve(root, path))) errors.push(`缺少 ${path}`);
   if (errors.length) throw new Error(errors.join("\n"));
+  checkArchitectureMap(read(mapPath), root);
   errors.push(...governanceErrors(loadGovernance()));
   if (
     !readFileSync(resolve(root, "AGENTS.md")).equals(

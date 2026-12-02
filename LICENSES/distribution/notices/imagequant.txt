@@ -1,4 +1,4 @@
---- libimagequant-2.4.1/COPYRIGHT ---
+--- libimagequant-ce5fdeb1ccd9db288950faa21fd09c42c0a59bbb/COPYRIGHT ---
 © 1997-2002 by Greg Roelofs; based on an idea by Stefan Schneider.
 © 2009-2014 by Kornel Lesiński.
 

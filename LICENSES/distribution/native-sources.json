@@ -461,18 +461,18 @@
     {
       "id": "imagequant",
       "version": "2.4.1",
-      "url": "https://github.com/lovell/libimagequant/archive/v2.4.1.tar.gz",
-      "file": "imagequant.tar.gz",
-      "sha256": "47d2a84b7b1052975c9d50a3d4e3cacbf57b43d84a4c3131210848ead9964dfb",
-      "size": 45792,
+      "url": "https://github.com/lovell/libimagequant/archive/ce5fdeb1ccd9db288950faa21fd09c42c0a59bbb.tar.gz",
+      "file": "imagequant-ce5fdeb1.tar.gz",
+      "sha256": "99dfd59981afc9af17a3c300ff528b6ca8b1fadd092ab55bd1aafc01bbbd7f78",
+      "size": 45824,
       "notices": [
         {
           "file": "LICENSES/distribution/notices/imagequant.txt",
-          "sha256": "93d8080c12624ba2e40d33f8cc3cbe61e0fdd05f90378c055e951b3a8c610ec1",
+          "sha256": "6af95dcacc54048fa020e4cb0080a58391b980fcad3bddf9acb0a37547949cb3",
           "path": "source notice files / published metadata",
           "members": [
             {
-              "path": "libimagequant-2.4.1/COPYRIGHT",
+              "path": "libimagequant-ce5fdeb1ccd9db288950faa21fd09c42c0a59bbb/COPYRIGHT",
               "sha256": "7391bfbcde4404cefb9849553362c3ab436f929f5cc1abb57071ec045590ee99"
             }
           ]

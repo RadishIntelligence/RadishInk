@@ -78,6 +78,7 @@
 
 - 长期规范归入 `docs/governance/`，重要决定与原因归入 `docs/adr/`，当前事实归入 `docs/status/`，已发生的过程与证据归入 `docs/records/`。
 - 同一事实只有一个详细来源，其他入口通过链接引用；目录职责、架构、协作或验证边界变化时同步对应专题与索引。
+- 模块归属、上下游、阶段或验收状态变化时，同批同步[架构与进度图](docs/architecture/architecture-map.html)；每个活跃开发月及阶段 PR 前按[协作细则](docs/governance/agent-collaboration.md#架构与进度图)复核全图。
 - 根入口仅保留跨任务、跨阶段且必须启动即生效的规则，不承载临时计数、具体候选版本、长日志或任务清单。
 - `AGENTS.md` 与 `CLAUDE.md` 必须逐字节一致；软上限 180 行、硬上限 250 行，扩展细节写入专题并运行仓库检查。
 

@@ -4,7 +4,7 @@
 
 首个正式版使用 `v26.11.2-release`。本版范围与剩余验收见[全日回顾](../records/2026-11-23-day-review.md)，远端交付以 [GitHub Release](https://github.com/RadishIntelligence/RadishInk/releases/tag/v26.11.2-release) 的成对镜像记录和两个架构的部署锁为准。
 
-2026-11-24，公开仓库原名迁入 [RadishIntelligence/RadishInk](https://github.com/RadishIntelligence/RadishInk)，仓库 ID、Git 引用和首个正式版的三个附件已核对。三条 Ruleset 保持生效，恢复了主线与发布 tag 创建规则的管理员绕过，以及 Secret Scanning 和 Push Protection。Vercel 接续与组织 GHCR 首次测试发布按[迁移手册](../planning/repository-transfer.md)验收。
+2026-11-24，公开仓库原名迁入 [RadishIntelligence/RadishInk](https://github.com/RadishIntelligence/RadishInk)。三条 Ruleset 已按迁前基线复核，Vercel 原项目已从组织 `dev` 自动部署。历史正式版及首个组织测试版 [v26.11.3-test](https://github.com/RadishIntelligence/RadishInk/releases/tag/v26.11.3-test) 均通过双架构匿名拉取和 arm64 部署预检。组织测试版的两个包已公开，组织级 Public 包创建开关已恢复为关闭。 [迁移验收记录](../records/2026-11-24-repository-transfer.md)
 
 `v26.11.1.1601-test` 指向 `46e3581`，GitHub Actions 在首次运行自动创建 Pre-release。两个架构的原生 CI 均通过，三个附件均可匿名下载且 SHA-256 一致，两个完整镜像标签与 `test-latest` 已回读核对。 [发布记录](../records/2026-11-16-p4-release-acceptance.md#候选自动发布) · [Pre-release](https://github.com/laugh0608/RadishInk/releases/tag/v26.11.1.1601-test)
 
@@ -19,6 +19,8 @@ P1 / P2 与 PWA 已进入开发预发布。P3 / P4 源码已通过 PR #5 集成�
 P4 的镜像分发、发布工作流和固定版本部署后续批次通过 PR #6 合入 `main`。远程 `Candidate Quality` 首次通过，合并提交 `6c41508` 已快进回流并推送到 `dev`。 [阶段集成记录](../records/2026-11-16-p4-release-acceptance.md#阶段主线集成)
 
 从[能力专题地图](../planning/topics.md#当前接续工作的追踪方式)定位以下工作的主要归属、任务和验收来源；本页维护实际阶段与接续状态，地图不另建进度表。
+
+按模块浏览[架构与进度图](../architecture/architecture-map.html)，可从节点追踪依赖、实现与验收记录。
 
 ## 实际基线
 
@@ -61,12 +63,15 @@ P4 的镜像分发、发布工作流和固定版本部署后续批次通过 PR #
 
 - P3 / P4 已通过 PR #5 合入 `main` 并回流 `dev`。首发修复 `020cd73` 已由 `v26.11.1.1601-test` 的首次自动发布验证。首发 `v26.11.1.0902-test` 对应 `80edec7`，历史候选 tag 保留各自的源提交。 [首发记录](../records/2026-11-09-day-review.md#首发结果)
 - 2026-11-16 经授权通过 GitHub API 将仓库级 `allow_squash_merge` 从 `true` 改为 `false`。写入后单独回读，六项仓库设置均与模板相符。`main` Ruleset 24501729 保持 `active`，允许 merge 和 rebase，并要求 `Candidate Quality`。 [仓库设置模板](../../.github/repository-settings.json) · [main Ruleset](https://github.com/laugh0608/RadishInk/rules/24501729)
-- Vercel 的 `dev` 提交 `47a9d5a` 对应的 Production 部署已通过公网静态验收，覆盖匿名访问、浏览器保存、文章 ZIP 回导和 PWA 离线重开。镜像发布、服务端部署和跨仓库 OIDC 配置需要对应授权。 [Vercel 公网验收](../records/2026-11-16-vercel-static-acceptance.md)
+- Vercel 的生产目标分支为 `main`，仅允许该分支自动部署。以控制台和正式域名核对实际切换结果。 [部署说明](../deployment/vercel.md#将生产部署切换到-main)
+- 历史 Vercel `dev` 提交 `47a9d5a` 对应的 Production 部署已通过公网静态验收，覆盖匿名访问、浏览器保存、文章 ZIP 回导和 PWA 离线重开。镜像发布、服务端部署和跨仓库 OIDC 配置需要对应授权。 [Vercel 公网验收](../records/2026-11-16-vercel-static-acceptance.md)
 - 不迁移真实用户数据；旧文、配置、未知 frontmatter 和目录原件保留，不为升级清库、降级或静默覆盖。
 - 升级前 JSON 不含后续资源，纯 Markdown 也不含图片；浏览器逻辑包不自动写回源文件旁边，目录应备份完整文章包。
 - Docker 为自托管服务器工作区，不自动同步；通用插件、桌面启用、公共图床、官方云、计费和实时协作不在当前范围。
 
 ## 验证状态
+
+2026-11-30 在本地 `dev` 的 `3e2ea97` 复核导图前运行 `pnpm check:repo`，发现[资产检查步骤](../../.github/workflows/ci.yml)只在 PR 执行，与[治理检查器](../../scripts/check-repo.mjs)要求所有组件步骤无条件执行的规则冲突。该基线检查失败，待协调工作流与规则。
 
 历史命令、计数、环境与已执行范围见[整理前验证摘要](../records/planning-sources-before-alignment-2026-11-01.md#验证状态)及其链接的原记录。11 月 3 日的 Web / server 基线、镜像分发与部署编排检查见[全日回顾](../records/2026-11-03-day-review.md)。11 月 9 日验证了 Debian、aports、Nginx 供应商和运行时工具的真实输入及仓库门禁。[Debian 验证](../records/2026-11-09-debian-source-completion.md#验证) · [aports 验证](../records/2026-11-09-aports-source-review.md#验证与接续) · [Nginx 供应商验证](../records/2026-11-09-nginx-vendor-source-review.md#验证与接续) · [运行时验证](../records/2026-11-09-runtime-source-review.md#验证与接续)
 

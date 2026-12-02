@@ -28,7 +28,7 @@ P3-3 服务器 Web 工作区已在本地实现并通过浏览器验证，提供�
 ## 协作与部署
 
 - 日常开发使用 `dev`；稳定主线为 `main`，通过 PR 合入后回流 `dev`。
-- [贡献指南](CONTRIBUTING.md) · [文档索引](docs/README.md) · [仓库治理](docs/governance/repository-governance.md)
+- [贡献指南](CONTRIBUTING.md) · [架构与进度图](docs/architecture/architecture-map.html)（本地用浏览器打开） · [文档索引](docs/README.md) · [仓库治理](docs/governance/repository-governance.md)
 - [Vercel 部署配置](docs/deployment/vercel.md) · [GitHub Rulesets 模板](.github/rulesets/README.md)
 
 静态写作站点为 [ink.radishx.com](https://ink.radishx.com)。自托管可使用同一版本的 Web 与 Server 镜像，按架构从 Release 获取部署锁文件。正式版轨道为两个组件同时提供固定版本、`release-latest` 和 `latest` 标签。安装与回退使用对应版本的锁文件。[发布版本与附件](https://github.com/RadishIntelligence/RadishInk/releases) · [固定版本部署](docs/deployment/release-compose.md) · [离线备份与恢复](docs/deployment/backup-restore.md)
