@@ -63,7 +63,8 @@ P4 的镜像分发、发布工作流和固定版本部署后续批次通过 PR #
 
 - P3 / P4 已通过 PR #5 合入 `main` 并回流 `dev`。首发修复 `020cd73` 已由 `v26.11.1.1601-test` 的首次自动发布验证。首发 `v26.11.1.0902-test` 对应 `80edec7`，历史候选 tag 保留各自的源提交。 [首发记录](../records/2026-11-09-day-review.md#首发结果)
 - 2026-11-16 经授权通过 GitHub API 将仓库级 `allow_squash_merge` 从 `true` 改为 `false`。写入后单独回读，六项仓库设置均与模板相符。`main` Ruleset 24501729 保持 `active`，允许 merge 和 rebase，并要求 `Candidate Quality`。 [仓库设置模板](../../.github/repository-settings.json) · [main Ruleset](https://github.com/laugh0608/RadishInk/rules/24501729)
-- Vercel 的 `dev` 提交 `47a9d5a` 对应的 Production 部署已通过公网静态验收，覆盖匿名访问、浏览器保存、文章 ZIP 回导和 PWA 离线重开。镜像发布、服务端部署和跨仓库 OIDC 配置需要对应授权。 [Vercel 公网验收](../records/2026-11-16-vercel-static-acceptance.md)
+- Vercel 的生产目标分支为 `main`，仅允许该分支自动部署。以控制台和正式域名核对实际切换结果。 [部署说明](../deployment/vercel.md#将生产部署切换到-main)
+- 历史 Vercel `dev` 提交 `47a9d5a` 对应的 Production 部署已通过公网静态验收，覆盖匿名访问、浏览器保存、文章 ZIP 回导和 PWA 离线重开。镜像发布、服务端部署和跨仓库 OIDC 配置需要对应授权。 [Vercel 公网验收](../records/2026-11-16-vercel-static-acceptance.md)
 - 不迁移真实用户数据；旧文、配置、未知 frontmatter 和目录原件保留，不为升级清库、降级或静默覆盖。
 - 升级前 JSON 不含后续资源，纯 Markdown 也不含图片；浏览器逻辑包不自动写回源文件旁边，目录应备份完整文章包。
 - Docker 为自托管服务器工作区，不自动同步；通用插件、桌面启用、公共图床、官方云、计费和实时协作不在当前范围。

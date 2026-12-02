@@ -265,6 +265,33 @@ const mutations = [
     },
   ],
   [
+    "missing binary asset check",
+    (x) => {
+      const hygiene = x.workflow.jobs["repo-hygiene"];
+      hygiene.steps = hygiene.steps.filter(
+        (step) => step.name !== "Check binary asset policy",
+      );
+    },
+  ],
+  [
+    "binary asset check skipped on pull requests",
+    (x) => {
+      const step = x.workflow.jobs["repo-hygiene"].steps.find(
+        (step) => step.name === "Check binary asset policy",
+      );
+      step.if = "github.event_name != 'pull_request'";
+    },
+  ],
+  [
+    "binary asset check failure ignored",
+    (x) => {
+      const step = x.workflow.jobs["repo-hygiene"].steps.find(
+        (step) => step.name === "Check binary asset policy",
+      );
+      step["continue-on-error"] = true;
+    },
+  ],
+  [
     "missing tests",
     (x) => {
       x.workflow.jobs["web-quality"].steps = x.workflow.jobs[
@@ -340,15 +367,21 @@ const mutations = [
     },
   ],
   [
-    "main deployment re-enabled",
+    "main deployment disabled",
     (x) => {
-      x.vercel.git.deploymentEnabled.main = true;
+      x.vercel.git.deploymentEnabled.main = false;
     },
   ],
   [
-    "dev deployment disabled",
+    "dev deployment enabled",
     (x) => {
-      x.vercel.git.deploymentEnabled.dev = false;
+      x.vercel.git.deploymentEnabled.dev = true;
+    },
+  ],
+  [
+    "unmatched branch deployments enabled",
+    (x) => {
+      delete x.vercel.git.deploymentEnabled["**"];
     },
   ],
   [
