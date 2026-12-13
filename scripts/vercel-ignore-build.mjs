@@ -8,8 +8,8 @@ function finish(skip, reason) {
   process.exit(skip ? 0 : 1);
 }
 
-if (process.env.VERCEL_GIT_COMMIT_REF !== "dev") {
-  finish(false, "仅对 dev 启用内容去重");
+if (process.env.VERCEL_GIT_COMMIT_REF !== "main") {
+  finish(false, "仅对 main 启用内容去重");
 }
 
 const previous = process.env.VERCEL_GIT_PREVIOUS_SHA ?? "";
@@ -36,6 +36,6 @@ for (const revision of [`${previous}^{tree}`, "HEAD^{tree}"]) {
 finish(
   trees[0] === trees[1],
   trees[0] === trees[1]
-    ? "与 dev 上次成功部署的全部跟踪文件一致"
-    : "与 dev 上次成功部署存在文件变化",
+    ? "与 main 上次成功部署的全部跟踪文件一致"
+    : "与 main 上次成功部署存在文件变化",
 );

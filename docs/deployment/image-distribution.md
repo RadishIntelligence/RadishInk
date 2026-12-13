@@ -10,6 +10,8 @@
 - [原生源码目录](../../LICENSES/distribution/native-sources.json) 固定 Sharp/libvips 的组件版本、归档 URL / SHA-256、构建配方、补丁，以及 librsvg 锁文件中的 Rust 包 checksum。通知副本记录其原始归档成员和原文摘要；只统一 UTF-8、LF、展示缩进、尾空白和末尾换行，完整归档保留原字节及源码头部署名。
 - 源码采用保守的超集，包含部分构建、测试及其他平台依赖。通知出现不表示该组件一定链接进最终二进制。少数 Rust 源码包没有独立许可文件，保留发布的 `Cargo.toml` 署名 / 许可声明和完整源码，另附标准条款，不制造上游版权声明。
 
+`imagequant` 2.4.1 使用 [上游提交 `ce5fdeb`](https://github.com/lovell/libimagequant/commit/ce5fdeb1ccd9db288950faa21fd09c42c0a59bbb) 下载。2026-12-02 从已发布的 [`v26.11.3-test`](https://github.com/RadishIntelligence/RadishInk/releases/tag/v26.11.3-test) 服务端镜像提取旧归档，核对原 SHA-256 和归档内 Git 提交后，与新归档逐一比较 33 个成员的相对路径、类型、权限和内容。新版归档使用包含提交号的缓存文件名，继续校验归档 SHA-256 和 `COPYRIGHT` 原文摘要。
+
 ## 生成和核验
 
 使用项目 Node / pnpm，无新增项目依赖。显式下载约 207 MiB 的固定源码归档至 Git 忽略的 `output/distribution/sources/`：

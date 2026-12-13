@@ -3,7 +3,8 @@
   "framework": "vite",
   "git": {
     "deploymentEnabled": {
-      "main": false
+      "**": false,
+      "main": true
     }
   },
   "ignoreCommand": "node scripts/vercel-ignore-build.mjs",

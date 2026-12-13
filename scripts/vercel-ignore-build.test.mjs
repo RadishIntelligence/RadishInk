@@ -36,7 +36,7 @@ function fixture(t) {
     return git("rev-parse", "HEAD");
   }
   const initial = commit("initial\n");
-  function run(previous = initial, branch = "dev", cwd = directory) {
+  function run(previous = initial, branch = "main", cwd = directory) {
     const result = spawnSync(process.execPath, [script], {
       cwd,
       encoding: "utf8",
@@ -53,7 +53,7 @@ function fixture(t) {
   return { directory, git, commit, initial, run };
 }
 
-test("pure merge backflow skips identical source despite a new SHA", (t) => {
+test("merge with an identical source tree skips despite a new SHA", (t) => {
   const f = fixture(t);
   f.git("switch", "-c", "dev");
   const deployed = f.commit("new source\n");
@@ -67,8 +67,6 @@ test("pure merge backflow skips identical source despite a new SHA", (t) => {
     "-m",
     "Merge dev",
   );
-  f.git("switch", "dev");
-  f.git("merge", "--ff-only", "main");
   assert.notEqual(f.git("rev-parse", "HEAD"), deployed);
   assert.equal(f.run(deployed), 0);
 });
@@ -83,13 +81,13 @@ test("compares last successful deployment, not the unchanged immediate parent", 
 test("merge with actual source changes still builds", (t) => {
   const f = fixture(t);
   f.git("switch", "-c", "dev");
-  const deployed = f.commit("dev\n");
+  f.commit("dev\n");
   f.git("switch", "main");
   writeFileSync(join(f.directory, "hotfix.txt"), "hotfix\n");
   f.git("add", "hotfix.txt");
   f.git("-c", "core.hooksPath=/dev/null", "commit", "-m", "test: hotfix");
-  f.git("switch", "dev");
-  f.git("-c", "core.hooksPath=/dev/null", "merge", "main", "-m", "Merge main");
+  const deployed = f.git("rev-parse", "HEAD");
+  f.git("-c", "core.hooksPath=/dev/null", "merge", "dev", "-m", "Merge dev");
   assert.equal(f.run(deployed), 1);
 });
 
@@ -100,9 +98,9 @@ test("first deployment, invalid input and unavailable history all build", (t) =>
   }
 });
 
-test("non-dev and absent branch metadata preserve normal builds", (t) => {
+test("non-main and absent branch metadata preserve normal builds", (t) => {
   const f = fixture(t);
-  for (const branch of ["main", "codex/example", ""]) {
+  for (const branch of ["dev", "codex/example", ""]) {
     assert.equal(f.run(f.initial, branch), 1, branch);
   }
 });
@@ -111,5 +109,5 @@ test("Git errors continue building instead of reporting an unchanged tree", (t) 
   const f = fixture(t);
   const outside = mkdtempSync(join(tmpdir(), "radishink-vercel-no-git-"));
   t.after(() => rmSync(outside, { recursive: true, force: true }));
-  assert.equal(f.run(f.initial, "dev", outside), 1);
+  assert.equal(f.run(f.initial, "main", outside), 1);
 });
