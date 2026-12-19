@@ -1,5 +1,7 @@
 # 当前状态
 
+本轮测试版为 [`v26.12.1-test`](../../version.json)，包含本地原图随文复制、公众号排版和固定预览宽度。见[候选检查与回退](../records/2026-12-19-wechat-local-images.md#测试版候选检查与回退)。发布结果以 [GitHub Releases](https://github.com/RadishIntelligence/RadishInk/releases) 及[发布工作流](https://github.com/RadishIntelligence/RadishInk/actions/workflows/publish.yml)为准。
+
 2026-12-19 作者在公众号编辑器对比三组图文间距后选定 C 方案，用本地开发版再次复制整篇带图文章，确认粘贴效果可接受。“莫兰迪森林”改用纯色强调后复贴未再出现结构提示。复制时独立本地插图使用 `section`，图组与正文相接的外边距清零。桌面预览默认 500px，保留手调宽度和主题段距。草稿保存重开与手机预览待验。[本地验证与复贴记录](../records/2026-12-19-wechat-local-images.md)
 
 2026-11-23 公网版 `64373e7` 的独立合成稿已由作者从“复制到公众号”粘贴到真实桌面编辑器。截图可见站点 PNG、独立公式和两条分段列出的完整网址。作者确认手动保存成功，本轮草稿重开与手机长按复制待验。[11 月 23 日验收记录](../records/2026-11-23-mobile-wechat-acceptance.md#验收站复制到公众号的首次粘贴)

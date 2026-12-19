@@ -134,13 +134,13 @@ button:disabled { opacity: .45; cursor: default; }
 </main>
 <script id="architecture-data" type="application/json">
 {
-  "reviewed": "2026-11-30",
+  "reviewed": "2026-12-19",
   "states": ["部分交付", "已实现", "范围已验", "已发布", "待实测", "候选", "未启用", "检查失败"],
   "nodes": [
     {
       "id": "ink", "parent": null, "name": "萝卜墨笺",
       "status": "部分交付", "stage": "P1–P4",
-      "note": "写作、文章资源与自托管已有正式版。当前优先验证文章本地插图转存公众号，再接续手机写作与阅读。",
+      "note": "写作、文章资源与自托管已有正式版。已核对整篇带图粘贴，接续验证公众号草稿重开、手机写作与阅读。",
       "sources": ["docs/status/current.md", "docs/product-scope.md"],
       "needs": []
     },
@@ -286,9 +286,9 @@ button:disabled { opacity: .45; cursor: default; }
     },
     {
       "id": "wxcopy", "parent": "output", "name": "复制到公众号",
-      "status": "范围已验", "stage": "桌面 · 站点图片样稿",
-      "note": "站点 PNG、公式与网址已在线上粘贴并手动保存。本地版默认略过开头的一级文字标题，可在工具栏恢复。文章原图可随文嵌入或保留插图位置。",
-      "sources": ["apps/web/src/services/wechatCopyService.ts", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
+      "status": "范围已验", "stage": "桌面 · 带图粘贴",
+      "note": "站点 PNG、公式与网址已在线上粘贴并手动保存。文章原图已验证整篇粘贴，可改用编号占位。默认略过开头的一级文字标题，可在工具栏恢复。",
+      "sources": ["apps/web/src/services/wechatCopyService.ts", "docs/records/2026-11-23-mobile-wechat-acceptance.md", "docs/records/2026-12-19-wechat-local-images.md"],
       "needs": ["sanitize", "style", "math", "diagram", "footnote", "wx-compat", "image-policy"]
     },
     {
@@ -693,7 +693,7 @@ button:disabled { opacity: .45; cursor: default; }
     {
       "id": "accept", "parent": "quality", "name": "公众号与真机验收",
       "status": "部分交付", "stage": "P1 / P2b · 接续",
-      "note": "按图片来源与测试稿区分桌面粘贴、草稿重开和手机阅读。当前首先验证本地插图转存。",
+      "note": "桌面已验证整篇带图粘贴。按图片来源与测试稿分别核对草稿重开与手机阅读。",
       "sources": ["docs/status/current.md", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
       "needs": []
     },
