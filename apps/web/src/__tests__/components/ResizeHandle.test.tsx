@@ -12,7 +12,6 @@ describe("编辑器与预览分隔条", () => {
         minWidth={340}
         maxWidth={800}
         onWidthChange={onWidthChange}
-        onPointerPosition={vi.fn()}
         onReset={onReset}
       />,
     );
@@ -25,21 +24,20 @@ describe("编辑器与预览分隔条", () => {
     fireEvent.doubleClick(separator);
 
     // 默认步长 16px、Shift 步长 64px;传入的 width 每次都是当前值 600
-    expect(onWidthChange).toHaveBeenNthCalledWith(1, 584);
-    expect(onWidthChange).toHaveBeenNthCalledWith(2, 664);
+    expect(onWidthChange).toHaveBeenNthCalledWith(1, 616);
+    expect(onWidthChange).toHaveBeenNthCalledWith(2, 536);
     expect(onReset).toHaveBeenCalledOnce();
   });
 
   it("拖动时持续更新指针位置并正确结束拖动态", () => {
-    const onPointerPosition = vi.fn();
+    const onWidthChange = vi.fn();
     const onDraggingChange = vi.fn();
     render(
       <ResizeHandle
         width={600}
         minWidth={340}
         maxWidth={800}
-        onWidthChange={vi.fn()}
-        onPointerPosition={onPointerPosition}
+        onWidthChange={onWidthChange}
         onReset={vi.fn()}
         onDraggingChange={onDraggingChange}
       />,
@@ -52,11 +50,11 @@ describe("编辑器与预览分隔条", () => {
       releasePointerCapture: vi.fn(),
     });
     fireEvent.pointerDown(separator, { pointerId: 1, clientX: 500 });
+    expect(onWidthChange).not.toHaveBeenCalled();
     fireEvent.pointerMove(separator, { pointerId: 1, clientX: 560 });
     fireEvent.pointerUp(separator, { pointerId: 1, clientX: 560 });
 
-    expect(onPointerPosition).toHaveBeenNthCalledWith(1, 500);
-    expect(onPointerPosition).toHaveBeenNthCalledWith(2, 560);
+    expect(onWidthChange).toHaveBeenCalledExactlyOnceWith(540);
     expect(onDraggingChange).toHaveBeenNthCalledWith(1, true);
     expect(onDraggingChange).toHaveBeenNthCalledWith(2, false);
   });

@@ -1,4 +1,6 @@
 .app {
+  --app-main-inline-padding: 28px;
+  --app-main-gap: 16px;
   height: 100vh;
   overflow: hidden;
   display: flex;
@@ -6,21 +8,24 @@
   background: color-mix(in srgb, var(--bg-page) 94%, var(--bg-secondary));
 }
 
-/* 桌面布局最小内容宽度以 1080px 为回退值；运行时按实际滚动条槽同步扩大外层宽度，
-   保证文件栏、编辑器(≥340)、分隔条和固定预览画布都能完整容纳。
-   视口比它更窄时整体横向滚动,而不是让顶栏/三栏挤压重叠。移动布局不受此约束 */
+/* 预览保持排版宽度。左栏达到下限后沿用桌面整页滚动，避免双层横向滚动。 */
 .app[data-layout-mode="desktop"] {
-  min-width: 1080px;
+  min-width: max(
+    1080px,
+    calc(
+      var(--workspace-min-width, 0px) + var(--history-width, 256px) +
+        var(--app-main-gap) + 2 * var(--app-main-inline-padding)
+    )
+  );
 }
 
 .app-main {
-  --app-main-inline-padding: 28px;
   flex: 1;
   min-height: 0;
   display: grid;
   grid-template-columns: var(--history-width, 256px) minmax(0, 1fr);
-  gap: 16px;
-  padding: 12px 28px 28px;
+  gap: var(--app-main-gap);
+  padding: 12px var(--app-main-inline-padding) 28px;
   width: 100%;
   box-sizing: border-box;
   overflow: hidden;
@@ -118,22 +123,26 @@
 }
 
 @media (max-width: 1440px) {
-  .app-main {
+  .app {
     --app-main-inline-padding: 20px;
-    padding: 12px 20px 20px;
+  }
+  .app-main {
+    padding-bottom: 20px;
   }
 }
 
 @media (max-width: 1280px) {
-  .app-main {
-    gap: 12px;
+  .app {
+    --app-main-gap: 12px;
   }
 }
 
 @media (max-width: 960px) {
-  .app-main {
+  .app {
     --app-main-inline-padding: 12px;
-    padding: 10px 12px 16px;
+  }
+  .app-main {
+    padding-block: 10px 16px;
   }
 }
 

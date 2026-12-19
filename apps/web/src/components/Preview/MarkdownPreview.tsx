@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, useRef, useMemo } from "react";
 import mermaid from "mermaid";
+import { RotateCcw } from "lucide-react";
+import { DEFAULT_PREVIEW_WIDTH } from "../Workspace/useSplitPane";
 import { createMarkdownParser, processHtml } from "@wemd/core";
 import { useEditorStore } from "../../store/editorStore";
 import { useThemeStore } from "../../store/themeStore";
@@ -43,6 +45,8 @@ import { resolveArticleImages } from "../../utils/articleImageSources";
 interface MarkdownPreviewProps {
   onScrollSyncReady?: (adapter: ScrollSyncAdapter | null) => void;
   onScrollContainerChange?: (container: HTMLDivElement | null) => void;
+  previewWidth?: number;
+  onResetWidth?: () => void;
 }
 
 const collectAnchors = (
@@ -72,6 +76,8 @@ const collectAnchors = (
 export function MarkdownPreview({
   onScrollSyncReady,
   onScrollContainerChange,
+  previewWidth,
+  onResetWidth,
 }: MarkdownPreviewProps) {
   const { markdown } = useEditorStore();
   const { themeId: theme, customCSS, getThemeCSS } = useThemeStore();
@@ -144,9 +150,7 @@ export function MarkdownPreview({
 
   useEffect(() => {
     const rawHtml = parser.render(markdown);
-    const previewHtml = linkToFootnoteEnabled
-      ? convertLinksToFootnotes(rawHtml)
-      : rawHtml;
+    const previewHtml = convertLinksToFootnotes(rawHtml, linkToFootnoteEnabled);
 
     // 使用 store 中的 getThemeCSS 方法，根据 UI 主题决定是否追加深色模式覆盖
     const isDarkMode = uiTheme === "dark";
@@ -357,6 +361,21 @@ export function MarkdownPreview({
       <div className="preview-header">
         <span className="preview-title">实时预览</span>
         <span className="preview-subtitle">微信排版效果</span>
+        {previewWidth !== undefined && (
+          <span className="preview-width" title="拖动分隔线可调整预览宽度">
+            {previewWidth} px
+            {previewWidth !== DEFAULT_PREVIEW_WIDTH && (
+              <button
+                type="button"
+                onClick={onResetWidth}
+                title={`恢复预览宽度至 ${DEFAULT_PREVIEW_WIDTH} px`}
+                aria-label="恢复默认预览宽度"
+              >
+                <RotateCcw size={13} aria-hidden="true" />
+              </button>
+            )}
+          </span>
+        )}
       </div>
       {missingImages.length > 0 && (
         <p role="status">

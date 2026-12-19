@@ -56,6 +56,10 @@
   flex: none;
 }
 @media (pointer: coarse) {
+  .md-toolbar {
+    padding-inline: 6px;
+  }
+
   .md-toolbar-btn {
     width: 44px;
     height: 44px;

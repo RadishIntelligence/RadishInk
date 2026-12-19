@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Toolbar } from "../../components/Editor/Toolbar";
 import { StorageProvider } from "../../storage/StorageContext";
 
-describe("Toolbar 表格自动换行开关", () => {
+describe("Toolbar 发布偏好", () => {
   beforeEach(() => {
     const store = new Map<string, string>();
     vi.stubGlobal("localStorage", {
@@ -16,6 +16,23 @@ describe("Toolbar 表格自动换行开关", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("默认略过公众号正文首标题，显式开启后记住选择", () => {
+    const toolbar = (
+      <StorageProvider>
+        <Toolbar onInsert={vi.fn()} />
+      </StorageProvider>
+    );
+    const view = render(toolbar);
+    fireEvent.click(
+      screen.getByRole("button", { name: "复制到公众号时保留标题：关闭" }),
+    );
+    view.unmount();
+    render(toolbar);
+    expect(
+      screen.getByRole("button", { name: "复制到公众号时保留标题：开启" }),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 
   it("在外链转脚注旁切换并立即更新按钮状态", () => {

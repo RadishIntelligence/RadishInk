@@ -58,14 +58,18 @@ export function resolveArticleImages(
   return { html: template.innerHTML, missing };
 }
 
+export function localImageElements(root: ParentNode) {
+  return [...root.querySelectorAll("img")].filter((image) =>
+    isArticleImageSource(image.getAttribute("src") ?? ""),
+  );
+}
+
 export function assertCopyableImages(html: string) {
   const template = document.createElement("template");
   template.innerHTML = html;
-  const count = [...template.content.querySelectorAll("img")].filter((image) =>
-    isArticleImageSource(image.getAttribute("src") ?? ""),
-  ).length;
+  const count = localImageElements(template.content).length;
   if (count)
     throw new Error(
-      `文章含 ${count} 张本地图片，尚未验证公众号转存；本次未复制。请保留正文与原图，可先导出文章 ZIP 保存原图，再在公众号编辑器中手工插入，或明确替换为可访问的图片链接。`,
+      `文章含 ${count} 张本地图片，本次未复制。请使用“复制到公众号”选择带图复制，或导出文章 ZIP 保留原图后手工插入。`,
     );
 }

@@ -1,4 +1,9 @@
-import { assertCopyableImages } from "../utils/articleImageSources";
+import {
+  applyWechatImages,
+  assertCopyCurrent,
+  prepareWechatBody,
+  type WechatImageChoice,
+} from "./wechatArticleImages";
 import {
   resolveAppAssetPath,
   resolveImageSourcesForCopy,
@@ -42,6 +47,8 @@ export { normalizeCopyContainer, stripCopyMetadata };
 
 interface CopyToWechatOptions {
   showMacBar?: boolean;
+  omitLeadingTitle?: boolean;
+  chooseLocalImages?: (count: number) => Promise<WechatImageChoice | null>;
 }
 
 const buildCopyCss = (themeCss: string) => {
@@ -271,15 +278,23 @@ export async function copyToWechat(
       showMacBar: options.showMacBar === true,
       collectReferenceLinks: linkToFootnote,
     });
-    const rawHtml = parser.render(markdown);
-    assertCopyableImages(rawHtml);
+    const { html: rawHtml, sources } = prepareWechatBody(
+      parser.render(markdown),
+      options.omitLeadingTitle,
+    );
+    let choice: WechatImageChoice | null = null;
+    if (sources.length) {
+      if (!options.chooseLocalImages)
+        throw new Error("文章含本地图片，请先选择复制方式");
+      choice = await options.chooseLocalImages(sources.length);
+      if (!choice) return;
+      assertCopyCurrent(choice);
+    }
     const themedCss = buildCopyCss(
       linkToFootnote ? referenceHeadingCss + "\n" + css : css,
     );
     const sanitizedCss = stripCounterPseudoRules(themedCss);
-    const sourceHtml = linkToFootnote
-      ? convertLinksToFootnotes(rawHtml)
-      : rawHtml;
+    const sourceHtml = convertLinksToFootnotes(rawHtml, linkToFootnote);
     const materializedHtml = materializeCounterPseudoContent(
       sanitizeRenderedHtml(sourceHtml),
       themedCss,
@@ -298,13 +313,19 @@ export async function copyToWechat(
     renderMacSignDotsToImages(container);
     resolveImageSourcesForCopy(container);
     const { requiresExactHtmlTransport } = normalizeCopyContainer(container);
+    if (choice) {
+      await applyWechatImages(container, sources, choice);
+      assertCopyCurrent(choice);
+    }
+    // 带图复制显式写入 HTML，避免选区序列化改写内嵌原图。
+    const exactHtml = requiresExactHtmlTransport || choice?.mode === "embed";
 
     let copied = false;
 
     const preferElectronClipboard = shouldPreferElectronClipboard();
 
     if (!preferElectronClipboard) {
-      copied = copyViaNativeExecCommand(container, requiresExactHtmlTransport);
+      copied = copyViaNativeExecCommand(container, exactHtml);
     }
 
     if (!copied && window.electron?.isElectron) {
@@ -325,10 +346,12 @@ export async function copyToWechat(
     }
 
     if (!copied && preferElectronClipboard) {
-      copied = copyViaNativeExecCommand(container, requiresExactHtmlTransport);
+      if (choice) assertCopyCurrent(choice);
+      copied = copyViaNativeExecCommand(container, exactHtml);
     }
 
     if (!copied && navigator.clipboard && window.ClipboardItem) {
+      if (choice) assertCopyCurrent(choice);
       console.warn(
         "[RadishInk] native execCommand copy unavailable, fallback to Clipboard API",
       );
@@ -353,16 +376,23 @@ export async function copyToWechat(
       throw new Error("浏览器剪贴板写入失败");
     }
 
-    toast.success(
+    const mathMessage =
       mathFallback.fallbackCount > 0
-        ? `已复制，${mathFallback.fallbackCount} 个公式已降级为源码`
+        ? `${mathFallback.fallbackCount} 个公式已降级为源码`
         : mathFallback.imageCount > 0
-          ? "已复制，部分复杂公式已自动保真处理"
-          : "已复制，可以直接粘贴至微信公众号",
-      {
-        duration: 3000,
-      },
-    );
+          ? "部分复杂公式已自动保真处理"
+          : "";
+    const message =
+      choice?.mode === "embed"
+        ? `已复制正文和 ${sources.length} 张本地图片，请在公众号保存并重开草稿检查图片`
+        : choice?.mode === "placeholders"
+          ? `已复制正文，请在公众号替换 ${sources.length} 处【待插图】标记`
+          : mathMessage
+            ? "已复制"
+            : "已复制，可以直接粘贴至微信公众号";
+    toast.success([message, mathMessage].filter(Boolean).join("，"), {
+      duration: choice ? 6000 : 3000,
+    });
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : String(error);
     console.error("复制失败详情:", error);

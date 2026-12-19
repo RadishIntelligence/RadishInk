@@ -2,9 +2,9 @@
   --workspace-divider-width: 16px;
   display: grid;
   grid-template-columns:
-    var(--editor-pane-width, calc((100% - 16px) * 0.58))
+    minmax(0, 1fr)
     var(--workspace-divider-width)
-    minmax(0, 1fr);
+    var(--preview-pane-width);
   gap: 0;
   height: 100%;
   min-height: 0;

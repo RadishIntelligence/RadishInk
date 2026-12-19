@@ -104,7 +104,7 @@ export function checkImageBatch(files: readonly File[]) {
     throw new Error("本次图片总大小超过 32 MiB");
 }
 
-export async function prepareImage(file: File): Promise<ArticleAsset> {
+export async function validateImageBlob(file: Blob) {
   if (!file.size || file.size > IMAGE_LIMITS.bytes)
     throw new Error("单张图片须大于 0 字节且不超过 10 MiB");
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -120,11 +120,16 @@ export async function prepareImage(file: File): Promise<ArticleAsset> {
       bitmap.width * bitmap.height > IMAGE_LIMITS.pixels
     )
       throw new Error("图片解码尺寸无效或超过 1600 万像素");
+    return { blob, extension: info.extension, width: bitmap.width };
   } finally {
     bitmap.close();
   }
+}
+
+export async function prepareImage(file: File): Promise<ArticleAsset> {
+  const { blob, extension } = await validateImageBlob(file);
   return {
-    path: `asset/image-${crypto.randomUUID()}.${info.extension}`,
+    path: `asset/image-${crypto.randomUUID()}.${extension}`,
     bytes: blob,
   };
 }

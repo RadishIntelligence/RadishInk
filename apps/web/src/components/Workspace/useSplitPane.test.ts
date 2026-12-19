@@ -1,30 +1,15 @@
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  getDesktopAppMinWidth,
-  getEditorWidthBounds,
-  useSplitPane,
-} from "./useSplitPane";
+import { getPreviewWidthBounds, useSplitPane } from "./useSplitPane";
 
-describe("getEditorWidthBounds", () => {
-  it("宽窗口下为预览画布、双侧滚动条槽和边框预留 416px", () => {
-    const bounds = getEditorWidthBounds(1216);
-    expect(bounds.availableWidth).toBe(1200);
-    expect(bounds.min).toBe(340);
-    expect(bounds.max).toBe(1200 - 416);
+describe("getPreviewWidthBounds", () => {
+  it("排版宽度限制在 354 到 677 像素，双侧留白和边框另算", () => {
+    expect(getPreviewWidthBounds(1216)).toEqual({ min: 354, max: 677 });
+    expect(getPreviewWidthBounds(1000)).toEqual({ min: 354, max: 610 });
   });
 
-  it("窗口过窄放不下时上限退化为编辑器下限,不再继续压缩", () => {
-    const bounds = getEditorWidthBounds(700);
-    expect(bounds.min).toBe(340);
-    expect(bounds.max).toBe(340);
-  });
-});
-
-describe("getDesktopAppMinWidth", () => {
-  it("随实测预览下限补足桌面应用宽度", () => {
-    expect(getDesktopAppMinWidth(416)).toBe(1080);
-    expect(getDesktopAppMinWidth(436)).toBe(1100);
+  it("窗口过窄放不下时仍保留最窄排版宽度", () => {
+    expect(getPreviewWidthBounds(700)).toEqual({ min: 354, max: 354 });
   });
 });
 
@@ -47,19 +32,30 @@ describe("useSplitPane", () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  // 容器未挂载时按 1200 的回退宽度计算:availableWidth=1184,max=768
-  it("设定的编辑器像素宽度直接生效(不随比例换算)", () => {
+  it("旧左栏宽度与比例不能改变默认预览，也不覆盖原键", () => {
+    localStorage.setItem("wemd-editor-pane-width", "600");
+    localStorage.setItem("wemd-editor-pane-ratio", "0.4");
     const { result } = renderHook(() => useSplitPane());
-    act(() => result.current.setWidth(600));
-    expect(result.current.editorWidth).toBe(600);
-    expect(result.current.minWidth).toBe(340);
+    expect(result.current.previewWidth).toBe(500);
+    expect(result.current.previewPaneWidth).toBe(534);
+    expect(result.current.workspaceMinWidth).toBe(340 + 16 + 534);
+    expect(localStorage.getItem("radishink-preview-width")).toBeNull();
+    expect(localStorage.getItem("wemd-editor-pane-width")).toBe("600");
+    expect(localStorage.getItem("wemd-editor-pane-ratio")).toBe("0.4");
   });
 
-  it("宽度超过上限时被夹回,保证预览至少 416px", () => {
+  it("设定分隔线位置后改变预览正文宽度", () => {
     const { result } = renderHook(() => useSplitPane());
-    act(() => result.current.setWidth(2000));
-    expect(result.current.editorWidth).toBe(result.current.maxWidth);
-    expect(result.current.editorWidth).toBe(768);
+    act(() => result.current.setWidth(600));
+    expect(result.current.previewWidth).toBe(600);
+    expect(result.current.workspaceMinWidth).toBe(340 + 16 + 634);
+  });
+
+  it("向右超出范围时至少保留原来的 354px 排版空间", () => {
+    const { result } = renderHook(() => useSplitPane());
+    act(() => result.current.setWidth(100));
+    expect(result.current.previewWidth).toBe(result.current.minWidth);
+    expect(result.current.previewWidth).toBe(354);
   });
 
   it("按实际滚动条槽和面板边框扩大预览最小宽度", async () => {
@@ -80,8 +76,8 @@ describe("useSplitPane", () => {
       result.current.previewContainerRef(scroller);
     });
 
-    // 402px 画布 + 32px 实际 gutter + 2px 实际边框
-    await waitFor(() => expect(result.current.maxWidth).toBe(748));
+    // 500px 画布 + 32px 实际 gutter + 2px 实际边框
+    await waitFor(() => expect(result.current.previewPaneWidth).toBe(534));
   });
 
   it("尺寸指标变化时重新测量并在卸载时停止观察", async () => {
@@ -102,8 +98,9 @@ describe("useSplitPane", () => {
     const pane = document.createElement("div");
     const scroller = document.createElement("div");
     let scrollerClientWidth = 400;
+    let workspaceWidth = 1000;
     Object.defineProperties(workspace, {
-      clientWidth: { value: 1200 },
+      clientWidth: { get: () => workspaceWidth },
     });
     Object.defineProperties(pane, {
       offsetWidth: { value: 434 },
@@ -123,30 +120,57 @@ describe("useSplitPane", () => {
       result.current.previewContainerRef(scroller);
     });
 
-    await waitFor(() => expect(result.current.maxWidth).toBe(748));
+    await waitFor(() => expect(result.current.maxWidth).toBe(610));
     expect(observe).toHaveBeenCalledWith(workspace);
     expect(observe).toHaveBeenCalledWith(pane);
     expect(observe).toHaveBeenCalledWith(scroller);
 
     scrollerClientWidth = 394;
     act(() => resizeCallback?.([], {} as ResizeObserver));
-    await waitFor(() => expect(result.current.maxWidth).toBe(742));
+    await waitFor(() => expect(result.current.maxWidth).toBe(604));
+    expect(result.current.previewWidth).toBe(500);
+    expect(result.current.workspaceMinWidth).toBe(896);
+    workspaceWidth += 256;
+    act(() => resizeCallback?.([], {} as ResizeObserver));
+    expect(result.current.maxWidth).toBe(677);
+    expect(result.current.previewWidth).toBe(500);
+    expect(localStorage.getItem("radishink-preview-width")).toBeNull();
+    act(() => result.current.setWidth(524));
+    expect(result.current.previewWidth).toBe(524);
+    workspaceWidth = 800;
+    act(() => resizeCallback?.([], {} as ResizeObserver));
+    expect(result.current.workspaceMinWidth).toBe(340 + 16 + 564);
+    expect(result.current.maxWidth).toBe(524);
+    expect(result.current.previewWidth).toBe(524);
+    workspaceWidth = 1200;
+    act(() => resizeCallback?.([], {} as ResizeObserver));
+    expect(result.current.maxWidth).toBe(677);
+    expect(result.current.previewWidth).toBe(524);
 
     disconnect.mockClear();
     unmount();
     expect(disconnect).toHaveBeenCalledTimes(1);
   });
 
-  it("宽度低于下限时夹到最小编辑宽度", () => {
+  it("限制排版宽度上限，避免主题不再变宽而只增大两侧留白", () => {
     const { result } = renderHook(() => useSplitPane());
-    act(() => result.current.setWidth(100));
-    expect(result.current.editorWidth).toBe(340);
+    act(() => result.current.setWidth(2000));
+    expect(result.current.previewWidth).toBe(677);
   });
 
-  it("编辑器像素宽度持久化到 localStorage", () => {
+  it("仅记住手动调整后的排版宽度，重置后恢复默认", () => {
     const { result } = renderHook(() => useSplitPane());
     act(() => result.current.setWidth(560));
-    expect(localStorage.getItem("wemd-editor-pane-width")).toBe("560");
+    expect(localStorage.getItem("radishink-preview-width")).toBe("560");
+    act(() => result.current.resetWidth());
+    expect(result.current.previewWidth).toBe(500);
+    expect(localStorage.getItem("radishink-preview-width")).toBe("500");
+  });
+
+  it.each(["-1", "2000", "420.7", "bad"])("忽略无效的预览宽度 %s", (value) => {
+    localStorage.setItem("radishink-preview-width", value);
+    const { result } = renderHook(() => useSplitPane());
+    expect(result.current.previewWidth).toBe(500);
   });
 
   it("禁用时不读取或写入桌面分栏偏好", () => {
@@ -168,7 +192,7 @@ describe("useSplitPane", () => {
 
   it("从移动布局切回桌面时读取既有桌面宽度", async () => {
     const getItem = vi.fn((key: string) =>
-      key === "wemd-editor-pane-width" ? "560" : null,
+      key === "radishink-preview-width" ? "560" : null,
     );
     vi.stubGlobal("localStorage", {
       getItem,
@@ -184,6 +208,6 @@ describe("useSplitPane", () => {
     expect(getItem).not.toHaveBeenCalled();
     rerender({ enabled: true });
 
-    await waitFor(() => expect(result.current.editorWidth).toBe(560));
+    await waitFor(() => expect(result.current.previewWidth).toBe(560));
   });
 });

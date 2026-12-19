@@ -134,13 +134,13 @@ button:disabled { opacity: .45; cursor: default; }
 </main>
 <script id="architecture-data" type="application/json">
 {
-  "reviewed": "2026-11-30",
+  "reviewed": "2026-12-19",
   "states": ["部分交付", "已实现", "范围已验", "已发布", "待实测", "候选", "未启用", "检查失败"],
   "nodes": [
     {
       "id": "ink", "parent": null, "name": "萝卜墨笺",
       "status": "部分交付", "stage": "P1–P4",
-      "note": "写作、文章资源与自托管已有正式版。当前优先验证文章本地插图转存公众号，再接续手机写作与阅读。",
+      "note": "写作、文章资源与自托管已有正式版。已核对整篇带图粘贴，接续验证公众号草稿重开、手机写作与阅读。",
       "sources": ["docs/status/current.md", "docs/product-scope.md"],
       "needs": []
     },
@@ -182,8 +182,8 @@ button:disabled { opacity: .45; cursor: default; }
     {
       "id": "workspace", "parent": "editor", "name": "侧栏、历史与分栏",
       "status": "已实现", "stage": "P1 / P2a",
-      "note": "文件侧栏与历史面板按存储模式展示文章。分栏拖动与源位置映射连接编辑和预览滚动。",
-      "sources": ["apps/web/src/components/Sidebar/FileSidebar.tsx", "apps/web/src/components/Workspace/EditorPreviewWorkspace.tsx", "apps/web/src/components/History/HistoryPanel.tsx"],
+      "note": "文件侧栏与历史面板按存储模式展示文章。桌面右栏记住手动设置的排版宽度，左栏随窗口和侧栏变化，滚动按源位置同步。",
+      "sources": ["apps/web/src/components/Sidebar/FileSidebar.tsx", "apps/web/src/components/Workspace/EditorPreviewWorkspace.tsx", "apps/web/src/components/History/HistoryPanel.tsx", "docs/planning/editor-interface.md"],
       "needs": ["storage", "input"]
     },
     {
@@ -273,8 +273,8 @@ button:disabled { opacity: .45; cursor: default; }
     {
       "id": "preview", "parent": "output", "name": "实时预览",
       "status": "范围已验", "stage": "Web · 桌面",
-      "note": "预览组合主题、公式、Mermaid 和文章图片，桌面 Safari 与 Firefox 已走通图片及文章包往返。",
-      "sources": ["apps/web/src/components/Preview/MarkdownPreview.tsx", "docs/records/2026-10-25-desktop-browser-acceptance.md"],
+      "note": "预览组合主题、公式、Mermaid 和文章图片。Chrome 已核对桌面默认 500px、手调宽度恢复与换行稳定性，Safari 与 Firefox 曾走通图片及文章包往返。",
+      "sources": ["apps/web/src/components/Preview/MarkdownPreview.tsx", "docs/records/2026-10-25-desktop-browser-acceptance.md", "docs/records/2026-12-19-wechat-local-images.md"],
       "needs": ["sanitize", "design", "image-preview", "math", "diagram", "footnote"]
     },
     {
@@ -286,9 +286,9 @@ button:disabled { opacity: .45; cursor: default; }
     },
     {
       "id": "wxcopy", "parent": "output", "name": "复制到公众号",
-      "status": "范围已验", "stage": "桌面 · 站点图片样稿",
-      "note": "默认主题的站点 PNG、独立公式与两条完整网址已用线上按钮粘贴，作者确认手动保存。",
-      "sources": ["apps/web/src/services/wechatCopyService.ts", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
+      "status": "范围已验", "stage": "桌面 · 带图粘贴",
+      "note": "站点 PNG、公式与网址已在线上粘贴并手动保存。文章原图已验证整篇粘贴，可改用编号占位。默认略过开头的一级文字标题，可在工具栏恢复。",
+      "sources": ["apps/web/src/services/wechatCopyService.ts", "docs/records/2026-11-23-mobile-wechat-acceptance.md", "docs/records/2026-12-19-wechat-local-images.md"],
       "needs": ["sanitize", "style", "math", "diagram", "footnote", "wx-compat", "image-policy"]
     },
     {
@@ -308,7 +308,7 @@ button:disabled { opacity: .45; cursor: default; }
     {
       "id": "footnote", "parent": "output", "name": "外链与文末参考资料",
       "status": "范围已验", "stage": "桌面 · 站点样稿",
-      "note": "预览和复制共用外链转脚注偏好。相同网址复用编号，完整网址单独成段。",
+      "note": "预览和复制共用外链转脚注偏好。相同网址复用编号，完整网址单独成段。莫兰迪森林对手写的编号与网址及自动脚注使用紧凑段距。",
       "sources": ["apps/web/src/utils/linkFootnote.ts", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
       "needs": ["parser"]
     },
@@ -383,10 +383,10 @@ button:disabled { opacity: .45; cursor: default; }
       "needs": []
     },
     {
-      "id": "image-policy", "parent": "assets", "name": "图片来源与复制限制",
+      "id": "image-policy", "parent": "assets", "name": "图片来源与复制方式",
       "status": "范围已验", "stage": "P2a / P2b",
-      "note": "区分站点资源、可访问外链和文章相对路径。遇到本地图片时复制停止，提示解包手工插图。",
-      "sources": ["apps/web/src/utils/articleImageSources.ts", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
+      "note": "公众号复制可选择内嵌原图、保留编号位置或取消。只读取当前文章资源，带图失败不写入缺图稿。HTML 源码复制仍拦截本地图片。",
+      "sources": ["apps/web/src/utils/articleImageSources.ts", "apps/web/src/components/ArticleAssets/WechatImageCopyDialog.tsx", "apps/web/src/services/wechatArticleImages.ts", "docs/planning/article-assets.md"],
       "needs": ["article-model"]
     },
     {
@@ -671,8 +671,8 @@ button:disabled { opacity: .45; cursor: default; }
     },
     {
       "id": "asset-policy", "parent": "ci", "name": "二进制资产策略",
-      "status": "检查失败", "stage": "dev · 本地治理基线",
-      "note": "已接入暂存区与 PR 范围检查。当前 PR 专用步骤的条件与检查器的无条件步骤约束冲突，check:repo 基线失败。",
+      "status": "范围已验", "stage": "dev · 本地治理基线",
+      "note": "已接入暂存区与 PR 范围检查。治理检查器单独验证 PR 专用步骤的条件和范围，check:repo 本地通过。",
       "sources": ["docs/status/current.md", ".radish-assets/check.sh", ".github/workflows/ci.yml", "scripts/check-repo.mjs"],
       "needs": []
     },
@@ -693,15 +693,15 @@ button:disabled { opacity: .45; cursor: default; }
     {
       "id": "accept", "parent": "quality", "name": "公众号与真机验收",
       "status": "部分交付", "stage": "P1 / P2b · 接续",
-      "note": "按图片来源与测试稿区分桌面粘贴、草稿重开和手机阅读。当前首先验证本地插图转存。",
+      "note": "桌面已验证整篇带图粘贴。按图片来源与测试稿分别核对草稿重开与手机阅读。",
       "sources": ["docs/status/current.md", "docs/records/2026-11-23-mobile-wechat-acceptance.md"],
       "needs": []
     },
     {
       "id": "local-paste", "parent": "accept", "name": "文章原图直接转存",
-      "status": "待实测", "stage": "P2b · 首要试验",
-      "note": "线上按钮遇到 asset/ 图片会停下。独立生成的富文本已有手工粘贴记录，产品直复制仍待最小原图试验。",
-      "sources": ["docs/records/2026-11-23-mobile-wechat-acceptance.md", "docs/status/current.md"],
+      "status": "部分交付", "stage": "P2b · 待验草稿重开",
+      "note": "作者对比三组间距后选定 C 方案，已确认本地版整篇带图粘贴效果。复制时独立插图改用 section，图组与正文相接的外边距清零。保存重开和手机预览待验。",
+      "sources": ["docs/records/2026-12-19-wechat-local-images.md", "docs/deployment/wechat-acceptance.md"],
       "needs": ["wxcopy", "insertion"]
     },
     {
