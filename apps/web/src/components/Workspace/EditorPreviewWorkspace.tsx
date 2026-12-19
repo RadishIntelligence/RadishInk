@@ -11,7 +11,7 @@ interface EditorPreviewWorkspaceProps {
   loading: boolean;
   unavailableMessage?: string;
   mobileView?: "editor" | "preview";
-  onPreviewMinimumWidthChange?: (width: number) => void;
+  onWorkspaceMinimumWidthChange?: (width: number) => void;
 }
 
 const Loading = () => (
@@ -25,7 +25,7 @@ export function EditorPreviewWorkspace({
   loading,
   unavailableMessage,
   mobileView,
-  onPreviewMinimumWidthChange,
+  onWorkspaceMinimumWidthChange,
 }: EditorPreviewWorkspaceProps) {
   const { registerEditor, registerPreview } = useEditorPreviewScrollSync();
   const isMobileLayout = mobileView !== undefined;
@@ -33,8 +33,9 @@ export function EditorPreviewWorkspace({
     containerRef,
     previewPaneRef,
     previewContainerRef,
-    minPreviewWidth,
-    editorWidth,
+    previewWidth,
+    previewPaneWidth,
+    workspaceMinWidth,
     minWidth,
     maxWidth,
     keyboardStep,
@@ -42,17 +43,17 @@ export function EditorPreviewWorkspace({
     isDragging,
     setDragging,
     setWidth,
-    setWidthFromClientX,
     resetWidth,
   } = useSplitPane({ enabled: !isMobileLayout });
   useLayoutEffect(() => {
-    if (isMobileLayout) return;
-    onPreviewMinimumWidthChange?.(minPreviewWidth);
-  }, [isMobileLayout, minPreviewWidth, onPreviewMinimumWidthChange]);
+    if (!isMobileLayout) onWorkspaceMinimumWidthChange?.(workspaceMinWidth);
+  }, [isMobileLayout, workspaceMinWidth, onWorkspaceMinimumWidthChange]);
   const style = isMobileLayout
     ? undefined
     : ({
-        "--editor-pane-width": `${editorWidth}px`,
+        "--preview-pane-width": `${previewPaneWidth}px`,
+        "--preview-width": `${previewWidth}px`,
+        minWidth: workspaceMinWidth,
       } as CSSProperties);
 
   return (
@@ -75,13 +76,12 @@ export function EditorPreviewWorkspace({
       </div>
       {!isMobileLayout && (
         <ResizeHandle
-          width={editorWidth}
+          width={previewWidth}
           minWidth={minWidth}
           maxWidth={maxWidth}
           step={keyboardStep}
           stepLarge={keyboardStepLarge}
           onWidthChange={setWidth}
-          onPointerPosition={setWidthFromClientX}
           onReset={resetWidth}
           onDraggingChange={setDragging}
         />
@@ -97,6 +97,8 @@ export function EditorPreviewWorkspace({
           <MarkdownPreview
             onScrollSyncReady={registerPreview}
             onScrollContainerChange={previewContainerRef}
+            previewWidth={isMobileLayout ? undefined : previewWidth}
+            onResetWidth={resetWidth}
           />
         )}
       </div>

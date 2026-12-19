@@ -9,9 +9,9 @@ const previewCss = readFileSync(
 );
 
 describe("MarkdownPreview responsive layout", () => {
-  it("桌面预览保持固定的公众号画布宽度", () => {
+  it("桌面正文使用工作区传入的独立排版宽度", () => {
     expect(previewCss).toMatch(
-      /\.preview-content\s*\{[\s\S]*?box-sizing:\s*border-box;[\s\S]*?width:\s*402px;/,
+      /\.preview-content\s*\{[\s\S]*?box-sizing:\s*border-box;[\s\S]*?width:\s*var\(--preview-width, 100%\);/,
     );
   });
 
@@ -21,11 +21,10 @@ describe("MarkdownPreview responsive layout", () => {
     );
   });
 
-  it("桌面预览在 402px 画布中保留足够的正文宽度", () => {
+  it("桌面画布内部仅由主题设置正文左右边距", () => {
     expect(previewCss).toMatch(
-      /\.preview-content\s*\{[\s\S]*?padding:\s*44px\s+24px\s+80px;/,
+      /\.preview-content\s*\{[\s\S]*?padding:\s*44px\s+0\s+80px;/,
     );
-    expect(402 - 24 * 2).toBeGreaterThanOrEqual(350);
   });
 
   it("仅移动布局使用容器宽度", () => {

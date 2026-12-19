@@ -1,0 +1,53 @@
+.modal-panel.wechat-image-dialog {
+  width: min(424px, 100%);
+}
+
+.wechat-image-options {
+  display: grid;
+  gap: 12px;
+}
+
+.wechat-image-options p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.wechat-image-options p[role="status"] {
+  font-size: 13px;
+}
+
+.wechat-image-options button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.wechat-image-options button:hover:enabled {
+  background: var(--bg-hover);
+}
+
+.wechat-image-options .wechat-image-embed {
+  background: var(--accent-primary);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.wechat-image-options .wechat-image-embed:hover:enabled {
+  background: var(--accent-active);
+}
+
+.wechat-image-options .wechat-image-cancel {
+  border-color: transparent;
+  color: var(--text-secondary);
+}

@@ -1,4 +1,7 @@
-export type PublishingPreferenceKey = "linkToFootnote" | "tableWrap";
+export type PublishingPreferenceKey =
+  | "linkToFootnote"
+  | "tableWrap"
+  | "includeWechatTitle";
 
 type PreferenceListener = (enabled: boolean) => void;
 
@@ -16,6 +19,11 @@ const PREFERENCES = {
     eventName: TABLE_WRAP_EVENT,
     persistBeforeNotify: true,
   },
+  includeWechatTitle: {
+    storageKey: "radishink-include-wechat-title",
+    eventName: "radishink-include-wechat-title-change",
+    persistBeforeNotify: true,
+  },
 } satisfies Record<
   PublishingPreferenceKey,
   {
@@ -28,6 +36,7 @@ const PREFERENCES = {
 const defaults: Record<PublishingPreferenceKey, boolean> = {
   linkToFootnote: true,
   tableWrap: false,
+  includeWechatTitle: false,
 };
 const currentValues = { ...defaults };
 
@@ -37,6 +46,7 @@ const serverListeners: Record<
 > = {
   linkToFootnote: new Set(),
   tableWrap: new Set(),
+  includeWechatTitle: new Set(),
 };
 
 export function getPublishingPreference(

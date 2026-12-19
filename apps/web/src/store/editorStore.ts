@@ -2,7 +2,9 @@ import { resolveAppAssetPath } from "../utils/assetPath";
 // 编辑器状态管理（主题相关功能已迁移到 themeStore.ts）
 import { create } from "zustand";
 import { useThemeStore } from "./themeStore";
+import { getPublishingPreference } from "./publishingPreferences";
 import { copyToWechat as execCopyToWechat } from "../services/wechatCopyService";
+import type { WechatImageChoice } from "../services/wechatArticleImages";
 import { copyAsHtml as execCopyAsHtml } from "../services/htmlCopyService";
 
 export interface ResetOptions {
@@ -10,6 +12,11 @@ export interface ResetOptions {
   theme?: string;
   customCSS?: string;
   themeName?: string;
+}
+
+export interface WechatImagePrompt {
+  count: number;
+  choose: (choice: WechatImageChoice | null) => void;
 }
 
 interface EditorStore {
@@ -27,6 +34,8 @@ interface EditorStore {
   setWorkspaceDir: (dir?: string) => void;
 
   resetDocument: (options?: ResetOptions) => void;
+  wechatImagePrompt: WechatImagePrompt | null;
+  copyingToWechat: boolean;
   copyToWechat: () => void;
   copyAsHtml: () => void;
 }
@@ -180,7 +189,10 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     }
   },
 
+  wechatImagePrompt: null,
+  copyingToWechat: false,
   copyToWechat: async () => {
+    if (get().copyingToWechat) return;
     const { markdown } = get();
     const themeStore = useThemeStore.getState();
     const css = themeStore.getThemeCSS(themeStore.themeId);
@@ -189,10 +201,32 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       themeStore.getAllThemes().find((t) => t.id === themeStore.themeId);
     const showMacBar = currentTheme?.designerVariables?.showMacBar ?? false;
 
+    set({ copyingToWechat: true });
     try {
-      await execCopyToWechat(markdown, css, { showMacBar });
+      await execCopyToWechat(markdown, css, {
+        showMacBar,
+        omitLeadingTitle: !getPublishingPreference("includeWechatTitle"),
+        chooseLocalImages: (count) =>
+          new Promise((resolve) => {
+            set({
+              wechatImagePrompt: {
+                count,
+                choose: (choice) =>
+                  resolve(
+                    choice && {
+                      ...choice,
+                      isCurrent: () =>
+                        get().markdown === markdown && choice.isCurrent(),
+                    },
+                  ),
+              },
+            });
+          }),
+      });
     } catch (error) {
       console.error("复制失败:", error);
+    } finally {
+      set({ wechatImagePrompt: null, copyingToWechat: false });
     }
   },
 

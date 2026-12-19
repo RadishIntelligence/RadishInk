@@ -234,7 +234,7 @@ describe("图片预览与复制边界", () => {
       ),
     ).not.toThrow();
   });
-  it("未验证本地图片转存前阻止两类复制假成功，外链和应用装饰图正常", () => {
+  it("复制 HTML 仍阻止本地图片，外链和应用装饰图正常", () => {
     expect(() => assertCopyableImages('<img src="asset/a.png">')).toThrow(
       "本次未复制",
     );

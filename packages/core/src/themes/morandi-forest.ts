@@ -1,3 +1,5 @@
+const paragraphSpacing = "26px";
+
 export const morandiForestTheme = `/* 莫兰迪森林风格 */
 #wemd {
   padding: 5px 22px;
@@ -12,8 +14,7 @@ export const morandiForestTheme = `/* 莫兰迪森林风格 */
 
 /* 段落 */
 #wemd p {
-  margin-top: 26px;
-  margin-bottom: 26px;
+  margin: ${paragraphSpacing} 0;
   line-height: 2.0;
   letter-spacing: 0.5px;
   text-align: justify;
@@ -198,7 +199,7 @@ export const morandiForestTheme = `/* 莫兰迪森林风格 */
 #wemd strong {
   color: #1A261D;
   font-weight: 700;
-  background: linear-gradient(to top, rgba(134, 167, 137, 0.4) 50%, transparent 50%);
+  background-color: #E5EDE4;
   margin: 0 2px;
   padding: 0 2px;
 }
@@ -215,7 +216,7 @@ export const morandiForestTheme = `/* 莫兰迪森林风格 */
 
 /* 高亮 - 浅绿背景 */
 #wemd mark {
-  background: linear-gradient(to top, rgba(134, 167, 137, 0.3) 50%, transparent 50%);
+  background-color: #D6E4D5;
   color: #1A261D;
   padding: 0 2px;
 }
@@ -226,8 +227,8 @@ export const morandiForestTheme = `/* 莫兰迪森林风格 */
   color: #889E8B;
 }
 
-/* 
- * 分隔线 
+/*
+ * 分隔线
  * 修复了这里无效的颜色代码 #D2DSD4
  */
 #wemd hr {
@@ -240,10 +241,25 @@ export const morandiForestTheme = `/* 莫兰迪森林风格 */
 }
 
 /* 图片 */
+#wemd figure {
+  display: block;
+  margin: ${paragraphSpacing} 0;
+}
+
+/* 由相邻块的单侧外距控制留白，避免微信累加段距和图片外距。 */
+#wemd figure:first-child,
+#wemd p + figure,
+#wemd figure + figure,
+#wemd figure + p {
+  margin: 0 0 ${paragraphSpacing};
+}
+
 #wemd img {
   display: block;
-  margin: 40px auto;
+  margin: 0 auto;
+  box-sizing: border-box;
   width: 100%;
+  height: auto;
   border-radius: 2px;
   box-shadow: 0 8px 20px rgba(79, 111, 82, 0.15);
   padding: 6px;
@@ -251,10 +267,15 @@ export const morandiForestTheme = `/* 莫兰迪森林风格 */
   border: 1px solid #eee;
 }
 
-#wemd figcaption {
+#wemd figcaption,
+#wemd figure a + figcaption {
+  display: block;
   font-size: 13px;
-  color: #889E8B;
-  margin-top: 10px;
+  color: #647E68;
+  background: transparent;
+  margin-top: 6px;
+  line-height: 1.5;
+  text-align: center;
   font-family: serif;
 }
 
@@ -295,8 +316,8 @@ export const morandiForestTheme = `/* 莫兰迪森林风格 */
   border: 1px solid #DCE3DD;
 }
 
-/* 
- * 表格 
+/*
+ * 表格
  * 修复了这里无效的颜色代码 #D2DSD4
  */
 #wemd table {
@@ -347,10 +368,24 @@ export const morandiForestTheme = `/* 莫兰迪森林风格 */
   margin-right: 4px;
 }
 
-#wemd .footnote-item p {
-  color: #889E8B;
-  font-size: 12px;
-  margin: 4px 0;
+#wemd .footnote-item p,
+#wemd p.reference-label,
+#wemd p.reference-url {
+  display: block;
+  width: auto;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-align: left;
+  margin: 0 0 2px;
+}
+
+#wemd .footnote-item p + p,
+#wemd p.reference-url {
+  color: #526B55;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  margin: 0 0 12px;
 }
 
 /* 公式 */

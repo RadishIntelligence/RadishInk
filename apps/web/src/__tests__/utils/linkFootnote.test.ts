@@ -9,6 +9,36 @@ function render(markdown: string) {
 }
 
 describe("公众号文末参考资料", () => {
+  it("关闭脚注时只标记文末的独立网址和相邻编号说明，保留链接与普通段落", () => {
+    const parser = createMarkdownParser({ collectReferenceLinks: false });
+    const raw = parser.render(
+      [
+        "https://example.org/intro",
+        "## 参考资料",
+        "普通说明",
+        "〔1〕 编号说明",
+        "https://example.org/one",
+        "[2] 第二条",
+        "<https://example.org/two>",
+        "`https://example.org/code`",
+      ].join("\n\n"),
+    );
+    const root = new DOMParser().parseFromString(
+      convertLinksToFootnotes(raw, false),
+      "text/html",
+    ).body;
+    expect(
+      [...root.querySelectorAll(".reference-label")].map((p) => p.textContent),
+    ).toEqual(["〔1〕 编号说明", "[2] 第二条"]);
+    expect(
+      [...root.querySelectorAll(".reference-url")].map((p) => p.textContent),
+    ).toEqual(["https://example.org/one", "https://example.org/two"]);
+    expect(root.querySelector(".reference-url a")?.getAttribute("href")).toBe(
+      "https://example.org/two",
+    );
+    expect(root.querySelector("sup, .footnotes")).toBeNull();
+  });
+
   it("识别正文裸网址，保留段内链接格式并排除锚点、代码和普通插图", () => {
     const root = render(
       [

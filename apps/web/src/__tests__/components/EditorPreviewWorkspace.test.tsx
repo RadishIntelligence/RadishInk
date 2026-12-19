@@ -56,10 +56,13 @@ describe("编辑器与预览工作区", () => {
     fireEvent.keyDown(separator, { key: "ArrowLeft" });
 
     await waitFor(() => {
-      const stored = Number(localStorage.getItem("wemd-editor-pane-width"));
-      expect(Number.isFinite(stored)).toBe(true);
-      expect(stored).toBeGreaterThanOrEqual(340);
+      expect(localStorage.getItem("radishink-preview-width")).toBe("516");
     });
+    expect(
+      separator.parentElement?.style.getPropertyValue("--preview-width"),
+    ).toBe("516px");
+    fireEvent.doubleClick(separator);
+    expect(localStorage.getItem("radishink-preview-width")).toBe("500");
   });
 
   it("移动布局不挂载分隔条或写入桌面分栏偏好", () => {

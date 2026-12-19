@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 import {
   Heading,
+  Heading1,
   List,
   Workflow,
   ListEnd,
@@ -38,6 +39,9 @@ export function Toolbar({ onInsert, onSelectImages }: ToolbarProps) {
   );
   const [tableWrap, setTableWrap] = useState(() =>
     getPublishingPreference("tableWrap"),
+  );
+  const [includeWechatTitle, setIncludeWechatTitle] = useState(() =>
+    getPublishingPreference("includeWechatTitle"),
   );
   const [helpAnchor, setHelpAnchor] = useState<HTMLElement | null>(null);
   const insert = (tool: ToolbarInsertTool): MenuAction => ({
@@ -130,10 +134,26 @@ export function Toolbar({ onInsert, onSelectImages }: ToolbarProps) {
       },
     },
     {
+      id: "wechat-title",
+      label: `复制到公众号时保留标题：${includeWechatTitle ? "开启" : "关闭"}`,
+      icon: <Heading1 size={16} />,
+      checked: includeWechatTitle,
+      priority: 16,
+      onSelect: () => {
+        setPublishingPreference("includeWechatTitle", !includeWechatTitle);
+        setIncludeWechatTitle(!includeWechatTitle);
+        toast.success(
+          includeWechatTitle
+            ? "复制到公众号时将略过开头的一级标题"
+            : "复制到公众号时将保留开头的一级标题",
+        );
+      },
+    },
+    {
       id: "help",
       label: "语法帮助",
       icon: <HelpCircle size={16} />,
-      priority: 16,
+      priority: 17,
       onSelect: () => setHelpAnchor(document.activeElement as HTMLElement),
     },
   ];

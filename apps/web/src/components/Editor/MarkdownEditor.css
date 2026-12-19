@@ -175,6 +175,10 @@
   letter-spacing: 0;
 }
 
+.app[data-layout-mode="desktop"] .editor-container .cm-content {
+  padding-inline: clamp(18px, 6%, 56px) !important;
+}
+
 .editor-container .cm-line {
   padding: 0 2px;
 }

@@ -41,6 +41,33 @@ describe("公众号复制属性语法", () => {
     vi.unstubAllGlobals();
   });
 
+  it.each([
+    ["# 单独标题", true, "单独标题"],
+    ["# 保留标题\n\n内容", false, "保留标题"],
+    ["## 小节\n\n内容", true, "小节"],
+    ["先有正文\n\n# 中间标题\n\n内容", true, "中间标题"],
+    ["# ![图](https://example.org/a.png) 图文标题\n\n内容", true, "图文标题"],
+  ] as const)(
+    "保护非首标题、单标题和显式保留的内容 %s",
+    async (markdown, omitLeadingTitle, kept) => {
+      await copyToWechat(markdown, "", { omitLeadingTitle });
+      const { html, text } = mocked.electronClipboardWrite.mock.calls[0][0];
+      expect(html).toContain(kept);
+      expect(text).toContain(kept);
+    },
+  );
+
+  it("纯文字稿仅略过首个一级标题，不生成标题链接的脚注", async () => {
+    await copyToWechat(
+      "# [文章标题](https://example.org/title)\n\n内容\n\n# 正文章节",
+      "",
+      { omitLeadingTitle: true },
+    );
+    const { html, text } = mocked.electronClipboardWrite.mock.calls[0][0];
+    expect(html + text).not.toMatch(/文章标题|example.org|参考资料/);
+    expect(text).toMatch(/内容[\s\S]*正文章节/);
+  });
+
   it("在离屏 DOM 和剪贴板中均排除原生 HTML 活动内容", async () => {
     const insertedHtml: string[] = [];
     const observer = new MutationObserver((records) => {

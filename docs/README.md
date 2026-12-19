@@ -51,6 +51,7 @@
 | 镜像来源、成对 digest 与标签检查    | [发布材料](deployment/release-materials.md)、[本轮记录](records/2026-11-03-release-materials.md)                 |
 | Vercel 配置及上线前检查             | [部署说明](deployment/vercel.md)                                                                                 |
 | 公众号合成样例与人工验收步骤        | [公众号验收](deployment/wechat-acceptance.md)                                                                    |
+| 公众号原图复制与剪贴板验证          | [本地三图记录](records/2026-12-19-wechat-local-images.md)                                                        |
 | Vercel 本地准备与未验证项           | [验收准备记录](records/2026-10-05-vercel-acceptance-preparation.md)                                              |
 | dev 远程部署与自定义域名检查        | [部署记录](records/2026-10-05-vercel-dev-deployment.md)                                                          |
 | 当日提交回顾、文档核对与收尾        | [2026-11-23 收尾记录](records/2026-11-23-day-review.md)                                                          |

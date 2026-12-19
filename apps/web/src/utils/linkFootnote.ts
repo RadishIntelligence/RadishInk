@@ -22,14 +22,38 @@ function webAddress(anchor: Element): string | undefined {
   return /^https?:\/\//i.test(href) ? href : undefined;
 }
 
-export function convertLinksToFootnotes(html: string): string {
+// 仅标记文末独立网址和紧邻的编号说明，保留原有分段、网址文本与链接行为。
+function markBibliographyEntries(heading: Element) {
+  for (let p = heading.nextElementSibling; p; p = p.nextElementSibling) {
+    if (
+      p.tagName !== "P" ||
+      !/^https?:\/\/\S+$/i.test(p.textContent?.trim() ?? "") ||
+      p.querySelector("code, img, br")
+    )
+      continue;
+    p.classList.add("reference-url");
+    const label = p.previousElementSibling;
+    if (
+      label?.tagName === "P" &&
+      /^(?:〔\d+〕|\[\d+\]|【\d+】|\d+[.、])/.test(
+        label.textContent?.trim() ?? "",
+      )
+    )
+      label.classList.add("reference-label");
+  }
+}
+
+export function convertLinksToFootnotes(html: string, enabled = true): string {
+  if (!enabled && !/<h[1-6]\b/i.test(html)) return html;
   const template = document.createElement("template");
   template.innerHTML = html;
   const root = template.content;
-  const anchors = Array.from(root.querySelectorAll("a[href]"));
-  if (!anchors.length) return html;
-
   const heading = getBibliographyHeading(root);
+  if (heading) markBibliographyEntries(heading);
+  if (!enabled) return heading ? template.innerHTML : html;
+  const anchors = Array.from(root.querySelectorAll("a[href]"));
+  if (!anchors.length) return heading ? template.innerHTML : html;
+
   const existing = new Set<string>();
   if (heading) {
     for (const anchor of anchors) {

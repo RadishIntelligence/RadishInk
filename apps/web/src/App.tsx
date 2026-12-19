@@ -7,10 +7,6 @@ import { HistoryStorageNotice } from "./components/History/HistoryStorageNotice"
 import { Header } from "./components/Header/Header";
 import { FileSidebar } from "./components/Sidebar/FileSidebar";
 import { EditorPreviewWorkspace } from "./components/Workspace/EditorPreviewWorkspace";
-import {
-  DEFAULT_MIN_PREVIEW_WIDTH,
-  getDesktopAppMinWidth,
-} from "./components/Workspace/useSplitPane";
 import { useFileSystem } from "./hooks/useFileSystem";
 import { useMobileView } from "./hooks/useMobileView";
 import { MobileToolbar } from "./components/common/MobileToolbar";
@@ -25,6 +21,7 @@ import { useHistoryStore } from "./store/historyStore";
 import { useFileStore } from "./store/fileStore";
 import { platform } from "./lib/platformAdapter";
 import { ArticleWorkspaceProvider } from "./components/ArticleAssets/ArticleWorkspaceContext";
+import { WechatImageCopyDialog } from "./components/ArticleAssets/WechatImageCopyDialog";
 
 const HistoryPanel = lazy(() =>
   import("./components/History/HistoryPanel").then((m) => ({
@@ -87,6 +84,7 @@ function App() {
   } = useMobileView();
   const isMobile = isMobileScreen && !platform.isElectron;
   const copyToWechat = useEditorStore((state) => state.copyToWechat);
+  const imagePrompt = useEditorStore((state) => state.wechatImagePrompt);
   const copyAsHtml = useEditorStore((state) => state.copyAsHtml);
   const [showThemePanel, setShowThemePanel] = useState(false);
 
@@ -201,22 +199,14 @@ function App() {
   };
 
   const mainClass = "app-main";
-  const [desktopPreviewMinWidth, setDesktopPreviewMinWidth] = useState(
-    DEFAULT_MIN_PREVIEW_WIDTH,
-  );
-  const appStyle = useMemo<CSSProperties | undefined>(
-    () =>
-      isMobile
-        ? undefined
-        : { minWidth: `${getDesktopAppMinWidth(desktopPreviewMinWidth)}px` },
-    [desktopPreviewMinWidth, isMobile],
-  );
-  const mainStyle = useMemo(
+  const [workspaceMinWidth, setWorkspaceMinWidth] = useState(0);
+  const appStyle = useMemo(
     () =>
       ({
         "--history-width": historyWidth,
+        "--workspace-min-width": `${workspaceMinWidth}px`,
       }) as CSSProperties,
-    [historyWidth],
+    [historyWidth, workspaceMinWidth],
   );
 
   // Electron 模式：强制选择工作区
@@ -313,6 +303,7 @@ function App() {
             }}
           />
           <Header />
+          {imagePrompt && <WechatImageCopyDialog prompt={imagePrompt} />}
           {storageType === "server" && <ServerWorkspacePanel />}
           {!isElectron && !ready && storageType === "filesystem" && (
             <div className="history-storage-notice" role="alert">
@@ -337,11 +328,7 @@ function App() {
           {!isElectron && ready && storageType === "filesystem" && (
             <DirectoryStoragePanel />
           )}
-          <main
-            className={mainClass}
-            style={mainStyle}
-            data-show-history={showHistory}
-          >
+          <main className={mainClass} data-show-history={showHistory}>
             <button
               className={`history-toggle ${showHistory ? "" : "is-collapsed"}`}
               onClick={handleHistoryToggle}
@@ -395,7 +382,7 @@ function App() {
                 (historyLoading && !isElectron && storageType === "indexeddb")
               }
               mobileView={isMobile ? activeView : undefined}
-              onPreviewMinimumWidthChange={setDesktopPreviewMinWidth}
+              onWorkspaceMinimumWidthChange={setWorkspaceMinWidth}
             />
 
             {/* 移动端底部工具栏 */}
