@@ -7,6 +7,10 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkArchitectureMap, mapPath } from "./check-architecture-map.mjs";
 import {
+  AGENTS_MAX_BYTES,
+  AGENTS_MAX_LINES,
+  CLAUDE_ENTRY_TEMPLATE,
+  agentEntryErrors,
   checkPrRoute,
   governanceErrors,
   loadGovernance,
@@ -444,12 +448,44 @@ test("actual aggregate shell rejects failed, cancelled, skipped and missing resu
 });
 
 test("PR routing allows daily dev work and main integration/hotfix only", () => {
-  assert.equal(checkPrRoute("dev", "codex/fix-copy"), null);
+  assert.equal(checkPrRoute("dev", "agent/fix-copy"), null);
   assert.equal(checkPrRoute("main", "dev"), null);
   assert.equal(checkPrRoute("main", "hotfix/copy"), null);
-  assert.ok(checkPrRoute("main", "codex/new-feature"));
+  assert.ok(checkPrRoute("main", "agent/new-feature"));
   assert.ok(checkPrRoute("main", "hotfix/"));
   assert.ok(checkPrRoute("master", "dev"));
+});
+
+test("agent entry checks enforce CLAUDE.md pointer template and AGENTS.md line and byte budgets", () => {
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  assert.deepEqual(
+    agentEntryErrors(
+      readFileSync(join(root, "AGENTS.md"), "utf8"),
+      readFileSync(join(root, "CLAUDE.md"), "utf8"),
+    ),
+    [],
+  );
+  const exactBudget = `${Array(AGENTS_MAX_LINES).fill("line").join("\n")}\n`;
+  const overBudget = `${Array(AGENTS_MAX_LINES + 1).fill("line").join("\n")}\n`;
+  const exactBytes = `${"a".repeat(AGENTS_MAX_BYTES - 1)}\n`;
+  const overBytes = `${"a".repeat(AGENTS_MAX_BYTES)}\n`;
+  const overUtf8Bytes = `${"字".repeat(Math.floor(AGENTS_MAX_BYTES / 3) + 1)}\n`;
+  assert.deepEqual(agentEntryErrors(exactBudget, CLAUDE_ENTRY_TEMPLATE), []);
+  assert.ok(agentEntryErrors(overBudget, CLAUDE_ENTRY_TEMPLATE).length > 0);
+  assert.deepEqual(agentEntryErrors(exactBytes, CLAUDE_ENTRY_TEMPLATE), []);
+  assert.ok(agentEntryErrors(overBytes, CLAUDE_ENTRY_TEMPLATE).length > 0);
+  assert.ok(agentEntryErrors(overUtf8Bytes, CLAUDE_ENTRY_TEMPLATE).length > 0);
+  assert.ok(agentEntryErrors("", CLAUDE_ENTRY_TEMPLATE).length > 0);
+  assert.ok(agentEntryErrors(exactBudget, exactBudget).length > 0);
+  assert.ok(
+    agentEntryErrors(exactBudget, CLAUDE_ENTRY_TEMPLATE.trimEnd()).length > 0,
+  );
+  assert.ok(
+    agentEntryErrors(
+      exactBudget,
+      CLAUDE_ENTRY_TEMPLATE.replace(/\n/g, "\r\n"),
+    ).length > 0,
+  );
 });
 
 test("commit policy preserves true merges, not forged merge titles", () => {

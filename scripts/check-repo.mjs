@@ -8,6 +8,9 @@ import { validatePlan } from "./distribution/source-bundle.mjs";
 import { checkArchitectureMap, mapPath } from "./check-architecture-map.mjs";
 
 export const IMPORT_COMMIT = "70835e141aa94c0296c78c0f6adf67f636475f38";
+export const CLAUDE_ENTRY_TEMPLATE = "# Claude Code Entry\n\nSee @AGENTS.md\n";
+export const AGENTS_MAX_LINES = 300;
+export const AGENTS_MAX_BYTES = 20480;
 export const AGGREGATE_GUARD =
   '[[ "${REPO_RESULT}" == "success" && "${WEB_RESULT}" == "success" && "${SERVER_RESULT}" == "success" ]]';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -21,6 +24,30 @@ export function parseYaml(text) {
   const document = parseDocument(text, { uniqueKeys: true });
   if (document.errors.length) throw new Error(document.errors[0].message);
   return document.toJS();
+}
+
+export function agentEntryErrors(agentsText, claudeText) {
+  const errors = [];
+  if (claudeText !== CLAUDE_ENTRY_TEMPLATE) {
+    errors.push("CLAUDE.md 必须严格匹配 @AGENTS.md 指针模板");
+  }
+  const lineCount = agentsText
+    ? agentsText.replace(/\n$/, "").split("\n").length
+    : 0;
+  const byteCount = Buffer.byteLength(agentsText, "utf8");
+  if (lineCount === 0) {
+    errors.push("AGENTS.md 不能为空");
+  } else if (lineCount > AGENTS_MAX_LINES) {
+    errors.push(
+      `AGENTS.md 超过 ${AGENTS_MAX_LINES} 行上限（当前 ${lineCount} 行）`,
+    );
+  }
+  if (byteCount > AGENTS_MAX_BYTES) {
+    errors.push(
+      `AGENTS.md 超过 ${AGENTS_MAX_BYTES} 字节上限（当前 ${byteCount} 字节）`,
+    );
+  }
+  return errors;
 }
 
 export function licenseErrors({
@@ -677,12 +704,7 @@ function main() {
   if (errors.length) throw new Error(errors.join("\n"));
   checkArchitectureMap(read(mapPath), root);
   errors.push(...governanceErrors(loadGovernance()));
-  if (
-    !readFileSync(resolve(root, "AGENTS.md")).equals(
-      readFileSync(resolve(root, "CLAUDE.md")),
-    )
-  )
-    errors.push("AGENTS.md 与 CLAUDE.md 必须逐字节一致");
+  errors.push(...agentEntryErrors(read("AGENTS.md"), read("CLAUDE.md")));
   errors.push(
     ...licenseErrors({
       project: read("LICENSE"),
