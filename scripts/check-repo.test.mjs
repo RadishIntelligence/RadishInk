@@ -12,6 +12,7 @@ import {
   CLAUDE_ENTRY_TEMPLATE,
   agentEntryErrors,
   checkPrRoute,
+  docFrontmatterErrors,
   governanceErrors,
   loadGovernance,
   licenseErrors,
@@ -500,6 +501,51 @@ test("text rules catch BOM, CRLF, missing newline and trailing space", () => {
   assert.deepEqual(textErrors("ok.md", "说明  \n继续\n"), []);
   assert.ok(textErrors("bad.ts", "\uFEFFconst a = 1; \r\n").length >= 3);
   assert.ok(textErrors("bad.md", "说明").length);
+});
+
+test("docFrontmatterErrors allows legacy docs and valid controlled values while rejecting violations", () => {
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  assert.deepEqual(
+    docFrontmatterErrors(
+      "docs/STANDARDS.md",
+      readFileSync(join(root, "docs/STANDARDS.md"), "utf8"),
+    ),
+    [],
+  );
+  assert.deepEqual(docFrontmatterErrors("docs/legacy.md", "# 无元数据文档\n"), []);
+  assert.deepEqual(
+    docFrontmatterErrors("docs/unclosed.md", "---\nmaintenance: invalid\n"),
+    [],
+  );
+  for (const valid of [
+    "---\nmaintenance: frozen\n---\n# Title\n",
+    "---\nmaintenance: living\nstatus: open\n---\n# Title\n",
+    "---\nmaintenance: normative\nstatus: done\nauthority: reference\n---\n",
+    "---\nmaintenance: living\nstatus: closed\n---\n",
+    "---\nmaintenance: living\nstatus: partial\nstatusNote: 等待上游契约确认\n---\n",
+    '---\nmaintenance: "living" # 注释\nstatus: \'blocked\'\nstatusNote: "等待外部验收 #1"\nauthority: reference\ntitle: 兼容其他字段\n---\n',
+    "---\nstatus: open\nstatusNote: 补充背景说明\n---\n",
+  ]) {
+    assert.deepEqual(docFrontmatterErrors("docs/valid.md", valid), [], valid);
+  }
+  for (const [invalid, pattern] of [
+    ["---\nmaintenance: active\n---\n", /maintenance/],
+    ["---\nmaintenance:\n---\n", /maintenance/],
+    ["---\nstatus: wip\n---\n", /status 值无效/],
+    ["---\nstatus: done ✅\n---\n", /status 值无效/],
+    ["---\nstatus: partial\n---\n", /statusNote/],
+    ["---\nstatus: partial\nstatusNote:   \n---\n", /statusNote/],
+    ['---\nstatus: blocked\nstatusNote: ""\n---\n', /statusNote/],
+    ["---\nstatus: blocked\nstatusNote: null\n---\n", /statusNote/],
+    ["---\nstatusNote: 孤立备注\n---\n", /同时声明 status/],
+    ["---\nstatus: open\nstatusNote:\n---\n", /statusNote 不能为空/],
+    ["---\nauthority: official\n---\n", /authority/],
+    ["---\nauthority:\n---\n", /authority/],
+  ]) {
+    const errors = docFrontmatterErrors("docs/invalid.md", invalid);
+    assert.ok(errors.length > 0, `expected error for:\n${invalid}`);
+    assert.match(errors.join("\n"), pattern);
+  }
 });
 
 test("YAML parser rejects duplicate keys rather than silently overriding rules", () => {

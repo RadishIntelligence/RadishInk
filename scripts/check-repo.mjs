@@ -102,6 +102,93 @@ export function textErrors(path, text) {
   return errors;
 }
 
+const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
+const FRONTMATTER_KEY_RE = /^([A-Za-z_][A-Za-z0-9_-]*):(.*)$/;
+const ALLOWED_FRONTMATTER_MAINTENANCE = new Set([
+  "frozen",
+  "living",
+  "normative",
+]);
+const ALLOWED_FRONTMATTER_STATUS = new Set([
+  "open",
+  "partial",
+  "done",
+  "blocked",
+  "closed",
+]);
+
+function parseFrontmatterValue(raw) {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.startsWith("#")) return "";
+  if (trimmed.startsWith('"')) {
+    const match = trimmed.match(/^"((?:[^"\\]|\\.)*)"(?:\s+#.*)?$/);
+    if (match) return match[1].trim();
+  }
+  if (trimmed.startsWith("'")) {
+    const match = trimmed.match(/^'((?:[^']|'')*)'(?:\s+#.*)?$/);
+    if (match) return match[1].replace(/''/g, "'").trim();
+  }
+  const withoutComment = trimmed.replace(/\s+#.*$/, "").trim();
+  if (withoutComment === "null" || withoutComment === "~") return "";
+  return withoutComment;
+}
+
+function extractFrontmatter(text) {
+  const match = text.match(FRONTMATTER_RE);
+  if (!match) return null;
+  const fields = Object.create(null);
+  for (const line of match[1].split(/\r?\n/)) {
+    if (!line.trim() || line.trimStart().startsWith("#")) continue;
+    if (line[0] === " " || line[0] === "\t") continue;
+    const keyMatch = line.match(FRONTMATTER_KEY_RE);
+    if (keyMatch) {
+      fields[keyMatch[1]] = parseFrontmatterValue(keyMatch[2]);
+    }
+  }
+  return fields;
+}
+
+export function docFrontmatterErrors(path, text) {
+  const fields = extractFrontmatter(text);
+  if (!fields) return [];
+  const errors = [];
+  if (
+    Object.hasOwn(fields, "maintenance") &&
+    !ALLOWED_FRONTMATTER_MAINTENANCE.has(fields.maintenance)
+  ) {
+    errors.push(
+      `${path}: frontmatter maintenance 值无效（${fields.maintenance || "<empty>"}），允许值：frozen / living / normative`,
+    );
+  }
+  const hasStatus = Object.hasOwn(fields, "status");
+  const hasStatusNote = Object.hasOwn(fields, "statusNote");
+  const status = hasStatus ? fields.status : "";
+  const statusNote = hasStatusNote ? fields.statusNote : "";
+  if (hasStatus && !ALLOWED_FRONTMATTER_STATUS.has(status)) {
+    errors.push(
+      `${path}: frontmatter status 值无效（${status || "<empty>"}），允许值：open / partial / done / blocked / closed`,
+    );
+  }
+  if (hasStatusNote && !hasStatus) {
+    errors.push(`${path}: frontmatter 存在 statusNote 时必须同时声明 status`);
+  }
+  if (status === "partial" || status === "blocked") {
+    if (!statusNote) {
+      errors.push(
+        `${path}: frontmatter status 为 ${status} 时必须提供非空 statusNote`,
+      );
+    }
+  } else if (hasStatusNote && !statusNote) {
+    errors.push(`${path}: frontmatter statusNote 不能为空`);
+  }
+  if (Object.hasOwn(fields, "authority") && fields.authority !== "reference") {
+    errors.push(
+      `${path}: frontmatter authority 值无效（${fields.authority || "<empty>"}），允许值：reference`,
+    );
+  }
+  return errors;
+}
+
 export function governanceErrors({
   workflow,
   ruleset,
@@ -663,6 +750,7 @@ function main() {
     ".github/workflows/publish.yml",
     ".github/workflows-disabled/release.yml",
     "docs/README.md",
+    "docs/STANDARDS.md",
     "docs/status/current.md",
     "docs/product-scope.md",
     mapPath,
@@ -732,8 +820,13 @@ function main() {
       (path.startsWith("docs/") ||
         !path.includes("/") ||
         path.startsWith(".github/"))
-    )
-      checkLinks(path, read(path), errors);
+    ) {
+      const content = read(path);
+      checkLinks(path, content, errors);
+      if (path.startsWith("docs/")) {
+        errors.push(...docFrontmatterErrors(path, content));
+      }
+    }
     if (/^\.github\/.*\.ya?ml$/.test(path)) parseYaml(read(path));
   }
   let changed;

@@ -12,16 +12,17 @@
 
 ## 任务文档路由
 
-| 任务                     | 入口                                                                                                        |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| 阶段、待办和停止线       | [当前状态](docs/status/current.md)                                                                          |
-| 产品范围、模块职责       | [产品范围](docs/product-scope.md)                                                                           |
-| 环境、启动、验证         | [本地开发](docs/development/local-development.md)、[验证基线](docs/development/validation.md)               |
-| 授权、交接、文档分层     | [协作细则](docs/governance/agent-collaboration.md)                                                          |
-| 分支、PR、GitHub 设置    | [治理规则](docs/governance/repository-governance.md)、[ADR 0001](docs/adr/0001-branch-and-pr-governance.md) |
-| Git tag、Docker 镜像标签 | [版本与镜像规则](docs/governance/versioning.md)                                                             |
-| 上游更新和许可来源       | [上游维护](docs/governance/upstream.md)                                                                     |
-| Vercel 与发布恢复        | [部署说明](docs/deployment/vercel.md)                                                                       |
+| 任务                              | 入口                                                                                                        |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 阶段、待办和停止线                | [当前状态](docs/status/current.md)                                                                          |
+| 产品范围、模块职责                | [产品范围](docs/product-scope.md)                                                                           |
+| 环境、启动、验证                  | [本地开发](docs/development/local-development.md)、[验证基线](docs/development/validation.md)               |
+| 授权、交接、文档分层              | [协作细则](docs/governance/agent-collaboration.md)                                                          |
+| 文档编写标准、元数据与 A/B/C 同步 | [文档编写标准](docs/STANDARDS.md)                                                                           |
+| 分支、PR、GitHub 设置             | [治理规则](docs/governance/repository-governance.md)、[ADR 0001](docs/adr/0001-branch-and-pr-governance.md) |
+| Git tag、Docker 镜像标签          | [版本与镜像规则](docs/governance/versioning.md)                                                             |
+| 上游更新和许可来源                | [上游维护](docs/governance/upstream.md)                                                                     |
+| Vercel 与发布恢复                 | [部署说明](docs/deployment/vercel.md)                                                                       |
 
 ## 协作与推进规则
 

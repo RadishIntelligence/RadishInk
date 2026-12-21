@@ -39,6 +39,7 @@
 | Web 品牌、外部请求与旧配置          | [Web 品牌与外部服务](development/web-brand-and-services.md)                                                      |
 | 本地 / PR / 发布的检查粒度          | [验证基线](development/validation.md)                                                                            |
 | 协作与文档维护                      | [协作细则](governance/agent-collaboration.md)                                                                    |
+| 文档编写标准、元数据与 A/B/C 同步   | [文档编写标准](STANDARDS.md)                                                                                     |
 | 仓库规范与 CI 契约                  | [仓库治理](governance/repository-governance.md)                                                                  |
 | 分支与合并决策                      | [ADR 0001](adr/0001-branch-and-pr-governance.md)                                                                 |
 | 版本、Git tag 与 Docker 标签        | [版本规则](governance/versioning.md)                                                                             |
