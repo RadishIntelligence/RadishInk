@@ -31,15 +31,9 @@
 
 ## 近期交付与迁移里程碑
 
-- 2026-11-23 公网版 `64373e7` 的独立合成稿已由作者从“复制到公众号”粘贴到真实桌面编辑器。截图可见站点 PNG、独立公式和两条分段列出的完整网址。作者确认手动保存成功，本轮草稿重开与手机长按复制待验。[11 月 23 日验收记录](../records/2026-11-23-mobile-wechat-acceptance.md#验收站复制到公众号的首次粘贴)
-- 首个正式版使用 `v26.11.2-release`。本版范围与剩余验收见[全日回顾](../records/2026-11-23-day-review.md)，远端交付以 [GitHub Release](https://github.com/RadishIntelligence/RadishInk/releases/tag/v26.11.2-release) 的成对镜像记录和两个架构的部署锁为准。
-- 2026-11-24，公开仓库原名迁入 [RadishIntelligence/RadishInk](https://github.com/RadishIntelligence/RadishInk)。三条 Ruleset 已按迁前基线复核，Vercel 原项目已从组织 `dev` 自动部署。历史正式版及首个组织测试版 [v26.11.3-test](https://github.com/RadishIntelligence/RadishInk/releases/tag/v26.11.3-test) 均通过双架构匿名拉取和 arm64 部署预检。组织测试版的两个包已公开，组织级 Public 包创建开关已恢复为关闭。[迁移验收记录](../records/2026-11-24-repository-transfer.md)
-- `v26.11.1.1601-test` 指向 `46e3581`，GitHub Actions 在首次运行自动创建 Pre-release。两个架构的原生 CI 均通过，三个附件均可匿名下载且 SHA-256 一致，两个完整镜像标签与 `test-latest` 已回读核对。[发布记录](../records/2026-11-16-p4-release-acceptance.md#候选自动发布) · [Pre-release](https://github.com/RadishIntelligence/RadishInk/releases/tag/v26.11.1.1601-test)
-- `v26.11.1.0902-test` 已通过本机隔离 arm64 Compose 验收。`v26.11.1.1601-test` 又通过本机 arm64 的生产配置 HTTPS 入口验收，覆盖安全会话、写作与 ZIP、私有 API 缓存及独立空卷恢复。[部署验收记录](../records/2026-11-16-p4-release-acceptance.md#本机-https-配置验收)
-- 本批以本机 Docker 为部署环境。`v26.11.1.1601-test` 在原生 arm64 上通过首页、服务端 readiness 和浏览器账号登录验收。验收后按用户要求停止并删除 `radishink-local` 的 Web 与 Server 容器，回环端口 `8080` 已释放，工作区卷与备份卷仍在。[本机部署记录](../records/2026-11-16-p4-release-acceptance.md#本机-docker-部署)
-- 首个双镜像测试版于 11 月 10 日发布，tag 指向 `80edec7`。amd64 和 arm64 原生 CI 均通过，两份镜像的完整标签、平台摘要和三个 Release 附件均已匿名核对。[Pre-release](https://github.com/RadishIntelligence/RadishInk/releases/tag/v26.11.1.0902-test) · [Actions](https://github.com/RadishIntelligence/RadishInk/actions/runs/42647722683) · [首发记录](../records/2026-11-09-day-review.md#首发结果)
-- P1 / P2 与 PWA 已进入开发预发布。P3 / P4 源码已通过 PR #5 集成并回流。外部部署、真实 OIDC、手机和公众号按对应环境安排补验。
-- P4 的镜像分发、发布工作流和固定版本部署后续批次通过 PR #6 合入 `main`。远程 `Candidate Quality` 首次通过，合并提交 `6c41508` 已快进回流并推送到 `dev`。[阶段集成记录](../records/2026-11-16-p4-release-acceptance.md#阶段主线集成)
+- **2026-11-24 组织迁移与双架构预检**：仓库原名迁入 [RadishIntelligence/RadishInk](https://github.com/RadishIntelligence/RadishInk)，三条 Ruleset 复核完成，Vercel 从组织主线接入；首个组织测试版 [v26.11.3-test](https://github.com/RadishIntelligence/RadishInk/releases/tag/v26.11.3-test) 通过双架构匿名拉取与 arm64 预检。[迁移验收记录](../records/2026-11-24-repository-transfer.md)
+- **2026-11-23 首个正式版与公网粘贴验证**：发布首个正式版 [v26.11.2-release](https://github.com/RadishIntelligence/RadishInk/releases/tag/v26.11.2-release)，同日公网版 `64373e7` 合成稿首次粘贴到真实桌面公众号编辑器并手动保存成功。[全日回顾](../records/2026-11-23-day-review.md) · [11 月 23 日验收记录](../records/2026-11-23-mobile-wechat-acceptance.md#验收站复制到公众号的首次粘贴)
+- **2026-11-09 至 11-16 P3/P4 主线集成与双镜像验收**：P3/P4 源码与镜像分发经 PR #5、PR #6 合入 `main` 并快进回流 `dev`；双镜像测试版 `v26.11.1.0902-test`、`v26.11.1.1601-test` 完成原生双架构 CI、本机 arm64 Docker 及生产配置 HTTPS 入口与独立空卷恢复验收。[首发记录](../records/2026-11-09-day-review.md#首发结果) · [发布与部署验收](../records/2026-11-16-p4-release-acceptance.md)
 
 ## 实际基线
 
@@ -81,21 +75,9 @@
 
 ## 既有记录入口
 
-- [2026-11-23 全日提交回顾与正式版范围](../records/2026-11-23-day-review.md)
-- [2026-11-16 P4 发布、验收与主线集成回顾](../records/2026-11-16-day-review.md)
-- [2026-11-09 分发回顾与双镜像首发](../records/2026-11-09-day-review.md)
-- [2026-11-09 基础源码伴随包本地验收](../records/2026-11-09-source-companion-review.md)
-- [2026-11-09 Alpine 两项 MIT 通知复核](../records/2026-11-09-alpine-mit-review.md)
-- [2026-11-09 Node 工具链与容器启动配方复核](../records/2026-11-09-runtime-source-review.md)
-- [2026-11-09 Nginx 供应商源码复核](../records/2026-11-09-nginx-vendor-source-review.md)
-- [2026-11-09 aports 源码收集与复核](../records/2026-11-09-aports-source-review.md)
-- [2026-11-09 Debian 基础源码剩余项复核](../records/2026-11-09-debian-source-completion.md)
-- [2026-11-09 Debian 基础源码首批复核](../records/2026-11-09-debian-source-review.md)
-- [2026-11-03 全日回顾与收尾](../records/2026-11-03-day-review.md)：三批 P4 实现、验证边界、文档核对与接续依据。
-- [2026-10-29 全日提交与文档回顾](../records/2026-10-29-day-review.md)：P4 实施、验收、主线集成及 Radish 部署参考。
-- [目录文章接入](../records/2026-10-14-directory-article-storage.md)、[浏览器文章接入](../records/2026-10-14-browser-article-storage.md)、[P2a 存储原型](../records/2026-10-14-article-storage-prototype.md)、[P1 实现](../records/2026-10-14-editor-interface-p1.md)、[前轮收尾](../records/2026-10-14-day-review.md)。
-- [Markdown 单文件](../records/2026-10-06-markdown-file-import-export.md)、[关于与帮助](../records/2026-10-06-information-dialogs.md)、[许可切换](../records/2026-10-06-license-transition.md)、[依赖分发复核](../records/2026-10-05-web-license-review.md)。
-- [公众号行高修复](../records/2026-10-06-wechat-line-height.md)、[官方检测器对照](../records/2026-10-06-wechat-official-check.md)、[公众号验收步骤](../deployment/wechat-acceptance.md)。
-- [远程 PR 初始化](../records/2026-10-05-remote-pr-initialization.md)、[PR CI 验证](../records/2026-10-05-pr-ci-validation.md)、[Vercel 部署证据](../records/2026-10-05-vercel-dev-deployment.md)、[推送前审阅](../records/2026-10-05-pre-push-review.md)。
+- 交付与发布回顾：[2026-11-23 正式版与全日回顾](../records/2026-11-23-day-review.md)、[2026-11-16 P4 发布与主线集成](../records/2026-11-16-day-review.md)、[2026-11-09 双镜像首发与源码复核](../records/2026-11-09-day-review.md)。
+- 阶段实现与集成：[2026-11-03 P4 收尾](../records/2026-11-03-day-review.md)、[2026-10-29 P4 实施与主线集成](../records/2026-10-29-day-review.md)、[2026-10-14 P1/P2a 前轮收尾](../records/2026-10-14-day-review.md)。
+- 许可与公众号专项：[许可切换](../records/2026-10-06-license-transition.md)、[公众号验收步骤](../deployment/wechat-acceptance.md)。
+- 更早的初始化与单项源码/验收记录统一从[文档索引](../README.md)按需进入。
 
 历史记录保留当时事实，其旧停止线不覆盖本页与后续用户明确要求。
