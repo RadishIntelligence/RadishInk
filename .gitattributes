@@ -16,5 +16,6 @@
 
 # Repository asset checks
 /.radish-assets/* text eol=lf
+/.radish-size/* text eol=lf
 /.husky/pre-commit text eol=lf
 /.husky/pre-push text eol=lf

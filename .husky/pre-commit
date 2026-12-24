@@ -1,2 +1,3 @@
 bash .radish-assets/check.sh --staged || exit $?
+bash .radish-size/check.sh --staged || exit $?
 pnpm exec lint-staged

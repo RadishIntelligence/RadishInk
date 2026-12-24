@@ -345,6 +345,9 @@ export function governanceErrors({
   const assetRange = repoSteps.find(
     (step) => step.name === "Check binary asset policy",
   );
+  const sizeRange = repoSteps.find(
+    (step) => step.name === "Check repository size policy",
+  );
   expect(
     assetRange?.if === "github.event_name == 'pull_request'" &&
       assetRange.shell === "bash" &&
@@ -355,6 +358,17 @@ export function governanceErrors({
       assetRange.run ===
         'bash .radish-assets/check.sh --range "$RADISH_ASSET_BASE" "$RADISH_ASSET_HEAD"',
     "PR 必须按 base/head SHA 执行二进制素材检查",
+  );
+  expect(
+    sizeRange?.if === "github.event_name == 'pull_request'" &&
+      sizeRange.shell === "bash" &&
+      same(sizeRange.env, {
+        RADISH_SIZE_BASE: "${{ github.event.pull_request.base.sha }}",
+        RADISH_SIZE_HEAD: "${{ github.event.pull_request.head.sha }}",
+      }) &&
+      sizeRange.run ===
+        'bash .radish-size/check.sh --range "$RADISH_SIZE_BASE" "$RADISH_SIZE_HEAD"',
+    "PR 必须按 base/head SHA 执行源码与文档体量检查",
   );
   for (const [id, job] of Object.entries(jobs)) {
     expect(
@@ -367,7 +381,7 @@ export function governanceErrors({
     for (const step of job.steps ?? []) {
       expect(
         !step["continue-on-error"] &&
-          (step.if === undefined || step === assetRange),
+          (step.if === undefined || step === assetRange || step === sizeRange),
         `${id}: 步骤不得跳过或忽略失败`,
       );
     }

@@ -1,0 +1,3 @@
+version	1.0.0
+baseline	443dc5d2c6116253331b69acd2865ac814f7df00
+exempt	apps/web/public/libs/*	vendored minified MathJax runtime libraries
